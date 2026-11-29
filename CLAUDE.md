@@ -181,6 +181,15 @@ ESP32 firmware file in `public/blipr/` for Bluetooth updates; changing that is n
      as the data can pin it; `cal` stays 0. Sean chose 5" (lat 0.13, behind 0.076) and will set it himself at the range;
      BLIPR still has 0.152 saved. **Next:** supersonic ammo at the range (can't be shot at home). Set the window
      well below the expected speed (the in-band trigger only hears the window) and check lat/behind for that setup.
+     **Nov 29, first 5.56 (~3000 fps, Athlon 3003/3033/3012/3004), BLIPR 6" beside, 6" behind the muzzle: 0 shots read.**
+     First ~10 rounds missed because the Teensy sat in USB drive mode (plugged into the Mac, no logger to send `arm`)
+     and the SD card was out. Then, armed: the in-band trigger (15 dB), the old broadband trigger (`band=0`, 9 dB) and
+     `band=10` never fired on a shot; two band=10 captures (`recordings-kept/2026-11-29_556_none/`) show no bullet track
+     near -145 kHz. A 5.56 crosses 0.8-2.2 m in ~1.5 ms (a .22 took ~5 ms), so the echo is in fewer/shorter frames, and the
+     AR's muzzle device blows gas toward BLIPR. Open: is the echo below ~10 dB (needs a matched/coherent detector or a
+     longer look), or is BLIPR's position wrong for a rifle (try 12-18" behind the muzzle, further aside)? Also a
+     ~30 ms broadband "click" (positive frequencies, 12-17 dB) is in every shot capture since Nov 26 but not an idle `rec`
+     (ESP32/Bluetooth after a shot? not yet traced). **BLIPR was left with `band=10` saved: put `set band=15` back.**
   1. Pull the SD card into `recordings/` (s00999 was not a fault: the logs show s01000-s01015 saved later).
   1b. Agreed with Sean: run the ESP32 out of its socket on ~30 cm female-female jumpers, powered by BLIPR (5V, GND,
      GPIO20 = RX from the Teensy, GPIO21 = TX to the Teensy; display/sensors not needed for the test), armed, no shots,
