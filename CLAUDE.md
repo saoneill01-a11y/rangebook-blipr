@@ -207,8 +207,8 @@ ESP32 firmware file in `public/blipr/` for Bluetooth updates; changing that is n
      (75-125%) button. Fast mode follows vmin >= 1,500 fps, never the gun type.
      Done Nov 29 on Range Book dev (not main; Sean runs test zips from Downloads): 2.55.33 the four speed buttons,
      2.55.34 Connect BLIPR beside Connect Athlon on range trips, 2.55.35 thinner trip bar and tapping the connected
-     chronograph opens its settings. Sean checked 2.55.35 with BLIPR connected: settings open, buttons there. 2.55.36: the sheet says
-     Velocity range (buttons first, typed boxes under Custom range), no second-chrono button there (zip in Downloads, not yet checked).
+     chronograph opens its settings. Sean checked 2.55.35 with BLIPR connected: settings open, buttons there. 2.55.37: the sheet says
+     Velocity range = just the four speed buttons (Sean: no typed boxes), no second-chrono button there (zip in Downloads, not yet checked).
   1. Pull the SD card into `recordings/` (s00999 was not a fault: the logs show s01000-s01015 saved later).
   1b. Agreed with Sean: run the ESP32 out of its socket on ~30 cm female-female jumpers, powered by BLIPR (5V, GND,
      GPIO20 = RX from the Teensy, GPIO21 = TX to the Teensy; display/sensors not needed for the test), armed, no shots,
