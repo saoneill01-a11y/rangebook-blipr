@@ -215,7 +215,7 @@ ESP32 firmware file in `public/blipr/` for Bluetooth updates; changing that is n
      window preset buttons, named by SPEED, not gun type (Sean shoots .38 Special from a .357 rifle at ~1,000 fps):
      Slow 600-1,500, Medium 1,200-2,400, Fast 2,000-3,400, Very fast 2,800-4,200 fps, beside the existing 'from the load'
      (75-125%) button. Fast mode follows vmin >= 1,500 fps, never the gun type.
-     Done Nov 29 on Range Book dev (not main; Sean runs test zips from Downloads): 2.55.33 the four speed buttons,
+     Released to main as Range Book 2.55.45 on Nov 29 (Sean said so; dev = main then). Done Nov 29: 2.55.33 the four speed buttons,
      2.55.34 Connect BLIPR beside Connect Athlon on range trips, 2.55.35 thinner trip bar and tapping the connected
      chronograph opens its settings. Sean checked 2.55.35 with BLIPR connected: settings open, buttons there. 2.55.38: the sheet says
      Velocity range (FPS) = four buttons showing just the numbers, no names or examples (Sean: no typed boxes, fewer words), no second-chrono button there (zip in Downloads, not yet checked).
