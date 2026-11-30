@@ -4,10 +4,10 @@
 the bench beside the rifle and sends each shot's muzzle velocity over Bluetooth to
 [Range Book](https://github.com/saoneill01-a11y/rangebook). Nothing goes downrange.
 
-**Status (Nov 27, 2026):** one unit built and tested live. On .22 LR (CCI Standard Velocity) its first two strings
+**Status (Nov 29, 2026):** one unit built and tested live. On .22 LR (CCI Standard Velocity) its first two strings
 read 9 of 10 shots, averaging 1029 fps (SD 22), within about 1% of an Athlon chronograph with the same rifle and ammo
 on another day. Beside an Athlon on the same shots (.38 Special handloads from a lever-action rifle, 20 shots) it read
-19 of 20, each string averaging within about 3 fps of the Athlon. Supersonic rifle ammo hasn't been tested yet.
+19 of 20, each string averaging within about 3 fps of the Athlon. A first .308 string (Nov 29) showed a clear but very short echo; Teensy 0.2.10 adds a fast-bullet mode for it, not live-tested yet.
 Expect changes as more real shots come in.
 
 [![BLIPR and an Athlon radar chronograph on the same 20 shots of .38 Special: BLIPR read 19, +0.3 fps overall, typical gap 4.1 fps on a single shot](pictures/out/blipr_vs_athlon_2026-11-27.png)](pictures/out/blipr_vs_athlon_2026-11-27.png)
@@ -16,7 +16,7 @@ Expect changes as more real shots come in.
 |---|---|
 | Circuit board | v1.2 (the two 5 V noise filters on the board; v1.1 boards fit them in the wiring) |
 | Case | v0.12 |
-| Teensy firmware | 0.2.9 |
+| Teensy firmware | 0.2.11 |
 | ESP32 firmware | 0.2.20 (also delivered by Range Book over Bluetooth) |
 | Sensor kit (optional) | Adafruit SHT45 + DFRobot Gravity 10-DoF (BMI323 / BMM350 / BMP581) |
 

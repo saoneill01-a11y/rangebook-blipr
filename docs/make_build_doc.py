@@ -1,5 +1,5 @@
 """Builds docs/BLIPR Build Guide.docx (and the case pictures it uses, docs/img/case_*.png).
-Covers the circuit board build (v1.2, with the v1.1 steps kept), case v0.12, Teensy firmware 0.2.9 and ESP32 firmware 0.2.20,
+Covers the circuit board build (v1.2, with the v1.1 steps kept), case v0.12, Teensy firmware 0.2.11 and ESP32 firmware 0.2.20,
 with both 5 V filters and the direct-wired screen. docs/make_build_pdf.py turns it into the PDF. Needs: pip install python-docx pillow numpy matplotlib.
 Run from the repo root: python docs/make_build_doc.py"""
 import sys
@@ -262,10 +262,11 @@ def build():
          bold=True, align=WD_ALIGN_PARAGRAPH.CENTER)
     para("Parts → Print → Flash and bench test → Solder → Check → Wire → Case → Range",
          bold=True, align=WD_ALIGN_PARAGRAPH.CENTER)
-    para("Status, Nov 27, 2026: built and tested live on .22 LR and .38 Special. Beside an Athlon chronograph on the "
-         "same shots (.38 Special, 20 shots) it read 19 of 20, each string averaging within about 3 fps of the Athlon.",
+    para("Status, Nov 29, 2026: built and tested live on .22 LR and .38 Special. Beside an Athlon chronograph on the "
+         "same shots (.38 Special, 20 shots) it read 19 of 20, each string averaging within about 3 fps of the Athlon. "
+         "Rifles: a .308 gave a clear but very short echo; Teensy 0.2.10 adds a fast-bullet mode for it (not live-tested yet).",
          size=11, align=WD_ALIGN_PARAGRAPH.CENTER)
-    para("Circuit board v1.2 (v1.1 notes kept) · Case v0.12 · Teensy firmware 0.2.9 · ESP32 firmware 0.2.20 · November 2026",
+    para("Circuit board v1.2 (v1.1 notes kept) · Case v0.12 · Teensy firmware 0.2.11 · ESP32 firmware 0.2.20 · November 2026",
          size=10, color=(90, 90, 90), align=WD_ALIGN_PARAGRAPH.CENTER)
     doc.add_page_break()
     picture(PICS / "blipr_vs_athlon_2026-11-27.png", 6.9,
@@ -427,7 +428,7 @@ def build():
                                "It sits flush; there's no click."),
               ("Plug in ", "with the micro-USB data cable and load BliprTeensy. The first time, the Teensy Loader "
                            "may ask you to press the Teensy's white button."),
-              ("Check: ", "type stat: 0 overruns and SD ok, firmware 0.2.9."),
+              ("Check: ", "type stat: 0 overruns and SD ok, firmware 0.2.11."),
               ("Set the sample rate: ", "set fs=500000, then reboot (it's saved). The battery holder's converter whistles at about "
                                         "494 kHz; sampled at 500 kHz it reads near 100 fps, out of the way, instead "
                                         "of near 2,150 fps at the default 600 kHz.")])
@@ -658,12 +659,14 @@ def build():
                             "Chronograph › Connect chronograph › RB BLIPR. Test shot should show 2,700 fps. Range Book "
                             "sets BLIPR's clock and units, and its settings show BLIPR's window and position."),
               ("Set the window ", "a little wider than your load, with the low end well below your slowest shot (BLIPR only hears "
-                                  "speeds inside the window), in Range Book's settings (a button sets it from the "
-                                  "load) or on the Teensy: set vmin=950 vmax=1200 for .22 LR standard velocity."),
+                                  "speeds inside the window). In Range Book (tap the connected BLIPR tile) it's four "
+                                  "buttons: 600–1,500, 1,200–2,400, 2,000–3,400, 2,800–4,200 fps, plus From the load. "
+                                  "Pick by speed, not gun type. From 1,500 fps up BLIPR uses its fast-bullet mode. "
+                                  "On the Teensy: set vmin=950 vmax=1200 for .22 LR standard velocity."),
               ("Place it. ", "Beside the rifle, behind the muzzle, front window downrange and the screen corner nearest "
                              "you (about 1 o'clock from your seat), level and parallel to the bore. The first .22 tests "
                              "had it about 10 cm to the side and 10 cm behind the muzzle; for a rifle start further "
-                             "back, out of the blast (about 30 cm behind, 12 cm to the side). Measure where it sits "
+                             "back, out of the blast (the .308 tests: 15 cm beside, 30 cm behind). Measure where it sits "
                              "(radar centre sideways to the bore, and back from the muzzle) and enter it in Range "
                              "Book's settings: a 5 cm error moved the .38 tests about 3 fps. The best match came from "
                              "a little less than the measured sideways distance (13 cm for 15 cm)."),
@@ -674,14 +677,17 @@ def build():
               ("One radar at a time. ", "Two 24 GHz radar chronographs side by side interfere: with an Athlon "
                                         "Rangecraft beside it, BLIPR saw a steady line near 1,700 fps. Use one at a "
                                         "time or set them well apart (on Nov 27 an Athlon on the same shots caused no "
-                                        "trouble: check with BLIPR armed and no shots)."),
+                                        "trouble: check with BLIPR armed and no shots). A neighbour's rifle 2.5 m away can set BLIPR off, but gives "
+                                        "no false reading."),
               ("Shoot a string. ", "Compare with another chronograph if you have one: one session against it sets "
                                    "BLIPR's calibration (each radar differs by up to about 0.4%, around 10 fps at "
                                    "2,700 fps)."),
               ("Keep the recordings. ", "With set save=1 every shot is saved. With BLIPR on, plug the Teensy's USB "
                                         "into the computer: the SD card shows up as a drive (on a Mac with the free "
-                                        "OpenMTP app), and shots pause until you unplug it. Copy the shots folder and "
-                                        "log.csv.")])
+                                        "OpenMTP app), and shots pause until BLIPR gets arm (or tap Start listening in Range Book). "
+                                        "Copy the shots folder and log.csv."),
+              ("Connect before switching off. ", "BLIPR keeps its last 200 shots for Range Book to collect when it "
+                                                 "connects; the SD card's log keeps everything.")])
     warn("never send commands or handle BLIPR while someone is on the rifle. Anything at the bench waits for a break "
          "between strings.")
     rich(("Later updates. ", True), "Range Book updates the ESP32 over Bluetooth (Settings › Firmware › Update the "
@@ -706,7 +712,7 @@ def build():
                                                          "line and its speed) or rec (record 100 ms). Check both 5 V "
                                                          "filters, set fs=500000, keep the window clear of the line"),
            ("A steady line near 1,700 fps", "Another 24 GHz radar chronograph close by: one at a time, or far apart"),
-           ("Shots missed or \"weak\"", "Window (get) covers the speed? Screen time short? Level, close to the muzzle, "
+           ("Shots missed or \"weak\"", "Window (get) covers the speed (rifles: from 1,500 fps up)? Screen time short? Level, close to the muzzle, "
                                        "parallel to the bore? Send the recordings"),
            ("Holder's button won't switch on after charging", "Seen once after a night on the charger: take the cell "
                                                               "out, put it back, press the button"),
