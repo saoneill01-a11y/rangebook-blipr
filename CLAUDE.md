@@ -190,6 +190,15 @@ ESP32 firmware file in `public/blipr/` for Bluetooth updates; changing that is n
      longer look), or is BLIPR's position wrong for a rifle (try 12-18" behind the muzzle, further aside)? Also a
      ~30 ms broadband "click" (positive frequencies, 12-17 dB) is in every shot capture since Nov 26 but not an idle `rec`
      (ESP32/Bluetooth after a shot? not yet traced). **BLIPR was left with `band=10` saved: put `set band=15` back.**
+     **Nov 29, .308 at ~2766 fps** (Athlon on the same shots), BLIPR 6" beside, 12" behind the muzzle, `band=10`
+     (`recordings-kept/2026-11-29_308_athlon/`): BLIPR triggered on 6 of 7 of Sean's shots but read none ("weak", 1-3
+     points). The recordings show why: a clear ~20 dB echo lasting only 1.5-2 ms, starting ~2 ms BEFORE the trigger,
+     its Doppler climbing (angle) from ~2450 to ~2750 fps; the last frames sit within ~10-30 fps of the Athlon. So the
+     radar sees a .308 fine; `analyze()` misses it because it tracks from the (late) trigger with frames too long for a
+     1.5 ms echo, and the angle climb needs the lat/behind model. Next (radar_dsp.cpp, full test procedure, Sean's OK):
+     search the pre-trigger frames, short frames (~0.25-0.5 ms) for fast bullets, fit the climb with the geometry.
+     A neighbour's .270 ~8 ft away also triggers BLIPR (s01087/88). One USB drop at 13:45 (BLIPR kept running).
+     BLIPR still has `band=10` saved.
   1. Pull the SD card into `recordings/` (s00999 was not a fault: the logs show s01000-s01015 saved later).
   1b. Agreed with Sean: run the ESP32 out of its socket on ~30 cm female-female jumpers, powered by BLIPR (5V, GND,
      GPIO20 = RX from the Teensy, GPIO21 = TX to the Teensy; display/sensors not needed for the test), armed, no shots,
