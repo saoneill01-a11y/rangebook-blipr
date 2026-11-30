@@ -202,7 +202,9 @@ ESP32 firmware file in `public/blipr/` for Bluetooth updates; changing that is n
      trigger, in-band trigger at most 10 dB; `sessions/2026-11-29_fast_mode/`). `band=15` saved again. Replay: 2 of 4 clear
      .308s read (9-13 fps under the Athlon); not live-tested yet. SD card cleared of old 3D-printer files (29 GB free);
      every recording is also in `recordings/sd_all/`. Next: a live rifle string (window from ~2000), then Range Book's
-     window preset buttons (Rimfire/subsonic, Pistol, Rifle, Fast rifle).
+     window preset buttons, named by SPEED, not gun type (Sean shoots .38 Special from a .357 rifle at ~1,000 fps):
+     Slow 600-1,500, Medium 1,200-2,400, Fast 2,000-3,400, Very fast 2,800-4,200 fps, beside the existing 'from the load'
+     (75-125%) button. Fast mode follows vmin >= 1,500 fps, never the gun type.
   1. Pull the SD card into `recordings/` (s00999 was not a fault: the logs show s01000-s01015 saved later).
   1b. Agreed with Sean: run the ESP32 out of its socket on ~30 cm female-female jumpers, powered by BLIPR (5V, GND,
      GPIO20 = RX from the Teensy, GPIO21 = TX to the Teensy; display/sensors not needed for the test), armed, no shots,
