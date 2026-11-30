@@ -30,7 +30,7 @@
 #endif
 #include "radar_dsp.h"
 
-#define FW_VERSION "0.2.10"
+#define FW_VERSION "0.2.11"
 
 // ---------------- pins and sizes ----------------
 static const int PIN_I = A0;      // pin 14
@@ -421,9 +421,26 @@ static void processCapture() {
   int np = 0;
   rdsp::Result r = dsp.analyze(ringI, ringQ, n, p, peakLog, &np);
   uint32_t tProc = micros() - t1;
-  shotNo++;
   bool wasManual = manualRec;
   manualRec = false;
+  // (0.2.11) A trigger with nothing bullet-like in it at all ("no signal") is never shown or sent: at home, unconnected
+  // (Bluetooth advertising) or with Range Book busy, the ESP32's radio bursts set off the rifle-mode trigger every few
+  // seconds (Nov 29). In a fast window it isn't counted or saved either, and BLIPR listens again at once.
+  const bool nothing = !wasManual && r.code == rdsp::NO_SIGNAL;
+  if (nothing && r.fast) {
+    Serial.printf("(trigger, no signal: ignored, %lu ms)\n", (unsigned long)(tProc / 1000));
+    cntQ = cntI = std::max(cntI, cntQ);
+    evalBlk = cntI;
+    armedAtBlk = cntI;
+    abI.clearInterrupt();
+    abQ.clearInterrupt();
+    lastIntI = lastIntQ = 0;
+    holdoffUntil = millis();
+    state = LISTEN;
+    digitalWriteFast(PIN_LED, LOW);
+    return;
+  }
+  shotNo++;
 
   char body[180];
   float fps = r.v0Mps / 0.3048f;
@@ -432,7 +449,7 @@ static void processCapture() {
            r.code, wasManual ? "rec" : codeText(r.code));
   // A capture that only just passed the quick check and then didn't measure is almost certainly not a shot: keep it
   // off the phone (it's still printed and saved here).
-  bool quiet = !wasManual && r.code != rdsp::OK && (lastConf.hits < 3 || r.code == rdsp::STEADY_LINE);
+  bool quiet = nothing || (!wasManual && r.code != rdsp::OK && (lastConf.hits < 3 || r.code == rdsp::STEADY_LINE));
   if (!wasManual && !quiet) linkSend(body);
   Serial.printf("\n%s #%lu: %s%s", wasManual ? "Recording" : "Shot", (unsigned long)shotNo, codeText(r.code), quiet ? " (not sent)" : "");
   if (r.code == rdsp::OK) Serial.printf("  %.1f fps (%.2f m/s)", fps, r.v0Mps);

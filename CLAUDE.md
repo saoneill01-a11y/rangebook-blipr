@@ -201,7 +201,13 @@ ESP32 firmware file in `public/blipr/` for Bluetooth updates; changing that is n
      **Teensy 0.2.10 flashed Nov 29** (fast-bullet mode for windows from 1,500 fps: 0.5 ms frames, look 10 ms before the
      trigger, in-band trigger at most 10 dB; `sessions/2026-11-29_fast_mode/`). `band=15` saved again. Replay: 2 of 4 clear
      .308s read (9-13 fps under the Athlon); not live-tested yet. SD card cleared of old 3D-printer files (29 GB free);
-     every recording is also in `recordings/sd_all/`. Next: a live rifle string (window from ~2000), then Range Book's
+     every recording is also in `recordings/sd_all/`.
+     **Nov 29 evening, false "no read"s at home** (`sessions/2026-11-29_1949`, `_2004`): in a rifle window BLIPR triggered
+     4-6 times a minute on the ESP32's Bluetooth bursts (unconnected advertising, or Range Book busy with the settings
+     open); connected and left alone, 0 in 3.5 min. **Teensy 0.2.11 flashed:** a no-signal trigger is never shown or
+     sent; in a fast window it isn't counted or saved and BLIPR re-arms at once (~0.2 s). Range Book 2.55.42 (dev) also
+     pauses BLIPR while its settings are open. If bursts still bother it: Sean is fine with BLIPR not listening at all
+     while no Bluetooth client is connected (he doesn't expect stand-alone use). Next: a live rifle string (window from ~2000), then Range Book's
      window preset buttons, named by SPEED, not gun type (Sean shoots .38 Special from a .357 rifle at ~1,000 fps):
      Slow 600-1,500, Medium 1,200-2,400, Fast 2,000-3,400, Very fast 2,800-4,200 fps, beside the existing 'from the load'
      (75-125%) button. Fast mode follows vmin >= 1,500 fps, never the gun type.
