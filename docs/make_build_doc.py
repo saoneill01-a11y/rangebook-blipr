@@ -688,6 +688,12 @@ def build():
                                         "Copy the shots folder and log.csv."),
               ("Connect before switching off. ", "BLIPR keeps its last 200 shots for Range Book to collect when it "
                                                  "connects; the SD card's log keeps everything.")])
+    rich(("Ladder tests ", True), "(Range Book 2.55.47). Each ladder (Reloading › a load › Develop › Ladder tests) has "
+         "the same bar as a range trip: Connect BLIPR, Connect Athlon, Live target. Shots fill the first charge still "
+         "waiting for shots, then the next. With Live target, the shots per aim point come from the ladder's shot "
+         "boxes, each aim point shows its charge, and the top line reads \"Aim 3 of 9 · 41.5 gr\": each velocity goes "
+         "into the charge of the aim point being shot. Reports and photo captions name groups the same way. Tip: "
+         "print a Range Book ladder target (Tools › Printable targets) so the aim points match the charges in order.")
     warn("never send commands or handle BLIPR while someone is on the rifle. Anything at the bench waits for a break "
          "between strings.")
     rich(("Later updates. ", True), "Range Book updates the ESP32 over Bluetooth (Settings › Firmware › Update the "
