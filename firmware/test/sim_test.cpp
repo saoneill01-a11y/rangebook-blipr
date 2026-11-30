@@ -25,6 +25,9 @@ static std::mt19937 rng(1234);
 // Extra interference (set before synth): a steady line present the whole time, and a short burst at the trigger
 // like the ESP32's Bluetooth bursts on the first build (2-4 ms, broadband, mostly low-pitched).
 static double gLineHz = 0, gLineAmp = 0, gBurstMs = 0, gBurstWhite = 0, gBurstLow = 0;
+// Real rifle echoes (Nov 29 .308s) fade out by ~1.5-2 m from the muzzle, far faster than 1/R^2: gEchoGoneM > 0 fades
+// the echo away over 0.2 m past that distance.
+static double gEchoGoneM = 0;
 
 static void synth(const Shot& s, double fs, int n, int t0Sample, std::vector<uint16_t>& I, std::vector<uint16_t>& Q) {
   std::normal_distribution<double> g(0.0, 1.0);
@@ -42,6 +45,7 @@ static void synth(const Shot& s, double fs, int n, int t0Sample, std::vector<uin
       double ph = 4 * M_PI * R / lam;
       // two-way spreading: amplitude ~ 1/R^2; beam falls off for the first few cm
       double a = s.amp1m / std::max(R * R, 0.04);
+      if (gEchoGoneM > 0 && d > gEchoGoneM) a *= exp(-(d - gEchoGoneM) / 0.2);
       if (R < 0.2) a *= R / 0.2;
       xi += a * cos(ph);
       xq += qg * a * sin(ph);
@@ -266,6 +270,56 @@ int main(int argc, char** argv) {
     }
     printf("a line starting at the trigger and running to the end (phone connecting): read as a shot %d / 20\n", falseL);
     gLineAmp = 0;
+  }
+  // ---- Fast-bullet mode (Teensy 0.2.10): rifle windows (vmin >= 1,500 fps) ----
+  {
+    printf("\nfast mode (window 2000-3400 fps; 223 2400-3900)    true fps   got fps     err   pts  spanms    snr    rms  code\n");
+    struct FC { const char* name; Shot s; double goneM, trigLate, vmin, vmax; };
+    std::vector<FC> fcs = {
+      {"308 2766, echo gone by 1.8 m, strong", {2766 * 0.3048, -290, 0.15, 0.30, 400, 8, 300, 24.150e9, 0, -2}, 1.8, 0.002, 2000, 3400},
+      {"308 2766, echo gone by 1.8 m, medium", {2766 * 0.3048, -290, 0.15, 0.30, 200, 8, 300, 24.150e9, 0, -2}, 1.8, 0.002, 2000, 3400},
+      {"308 2766, echo gone by 1.8 m, weak", {2766 * 0.3048, -290, 0.15, 0.30, 120, 8, 300, 24.150e9, 0, -2}, 1.8, 0.002, 2000, 3400},
+      {"308 2766, gone by 1.8 m, trigger on time", {2766 * 0.3048, -290, 0.15, 0.30, 200, 8, 300, 24.150e9, 0, -2}, 1.8, 0.0, 2000, 3400},
+      {"223 3100, echo gone by 1.5 m", {3100 * 0.3048, -600, 0.15, 0.30, 200, 8, 300, 24.150e9, 0, -2}, 1.5, 0.002, 2400, 3900},
+      {"6.5CM 2700, long echo (old sim)", {2700 * 0.3048, -320, 0.12, 0.15, 800, 14, 1500, 24.150e9, 0, -2}, 0, 0.0, 2000, 3400},
+    };
+    for (auto& c : fcs) {
+      int okc = 0; double se = 0;
+      for (int tr = 0; tr < 20; tr++) {
+        gEchoGoneM = c.goneM;
+        std::vector<uint16_t> I, Q;
+        synth(c.s, fs, n, t0Sample, I, Q);
+        rdsp::Params p; p.fs = (float)fs; p.lateralM = (float)c.s.lateral; p.behindM = (float)c.s.behind;
+        p.t0Sec = (float)(t0Sample / fs + c.trigLate);   // the trigger fires this late (the .308s: ~2 ms after the echo starts)
+        p.vminMps = (float)(c.vmin * 0.3048); p.vmaxMps = (float)(c.vmax * 0.3048);
+        rdsp::Result r = proc.analyze(I.data(), Q.data(), n, p);
+        double trueFps = c.s.v0 / 0.3048, got = r.v0Mps / 0.3048;
+        if (r.code == rdsp::OK) { okc++; se += (got - trueFps) * (got - trueFps); }
+        if (tr < 3) printf("%-48s %9.1f %9.1f %7.1f %5d %7.1f %6.1f %6.2f %5d%s\n", tr == 0 ? c.name : "", trueFps, got, got - trueFps,
+                           r.npts, r.spanMs, r.snrDb, r.rmsMps, r.code, r.fast ? "" : " (not fast)");
+      }
+      printf("%-48s read %d / 20, rms error %.1f fps\n", "", okc, okc ? sqrt(se / okc) : 0.0);
+    }
+    gEchoGoneM = 0;
+    // no bullet in fast mode: noise, blast, bursts, a steady line inside the window
+    struct NB { const char* name; double lineHz, lineAmp, burstMs, white, low, blast; };
+    NB nbs[] = {{"noise + blast", 0, 0, 0, 0, 0, 1500}, {"burst 3 ms", 0, 0, 3, 40, 60, 0},
+                {"steady line 2766 fps (8 counts)", 135700, 8, 0, 0, 0, 0}, {"steady line + burst", 135700, 8, 3, 40, 60, 1500}};
+    for (auto& b : nbs) {
+      int falses = 0;
+      for (int tr = 0; tr < 50; tr++) {
+        gLineHz = b.lineHz; gLineAmp = b.lineAmp; gBurstMs = b.burstMs; gBurstWhite = b.white; gBurstLow = b.low;
+        Shot s{0, 0, 0.15, 0.3, 0, 8, b.blast, 24.150e9, 0, 0};
+        std::vector<uint16_t> I, Q;
+        synth(s, fs, n, t0Sample, I, Q);
+        rdsp::Params p; p.fs = (float)fs; p.t0Sec = (float)(t0Sample / fs); p.lateralM = 0.15f; p.behindM = 0.3f;
+        p.vminMps = 2000 * 0.3048f; p.vmaxMps = 3400 * 0.3048f;
+        rdsp::Result r = proc.analyze(I.data(), Q.data(), n, p);
+        if (r.code == rdsp::OK) { falses++; printf("  FALSE SHOT (%s) %.1f fps pts %d snr %.1f rms %.2f\n", b.name, r.v0Mps / 0.3048, r.npts, r.snrDb, r.rmsMps); }
+      }
+      printf("fast mode, no bullet, %-34s read as a shot %d / 50\n", b.name, falses);
+    }
+    gLineAmp = 0; gBurstMs = 0;
   }
   return 0;
 }

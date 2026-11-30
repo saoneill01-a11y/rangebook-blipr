@@ -17,6 +17,7 @@ float Processor::halfWavelength(const Params& p) {
 
 void Processor::begin() {
   for (int i = 0; i < NFFT; i++) win_[i] = 0.5f - 0.5f * cosf(2 * kPi * i / NFFT);  // Hann
+  for (int i = 0; i < FAST_LEN; i++) swin_[i] = 0.5f - 0.5f * cosf(2 * kPi * i / FAST_LEN);
   for (int i = 0; i < NFFT / 2; i++) {
     cos_[i] = cosf(2 * kPi * i / NFFT);
     sin_[i] = -sinf(2 * kPi * i / NFFT);
@@ -286,15 +287,31 @@ Result Processor::analyze(const uint16_t* I, const uint16_t* Q, int n, const Par
   // reference frames end before this sample: well before the trigger, because a .22 (no muzzle blast to speak of)
   // sets the trigger off only once its echo has built up, 2-4 ms after it left the muzzle (Nov 26 recordings)
   const float tStart = p.t0Sec - LOOKBACK_SEC;            // the bullet can be seen from here on
-  const int refEnd = (int)(tStart * p.fs) - NFFT / 2;
+  const bool fast = p.fastMode > 0 || (p.fastMode < 0 && p.vminMps >= FAST_VMIN_MPS);
+  r.fast = fast;
+  const int L = fast ? FAST_LEN : NFFT;                  // samples that carry data in each frame (the rest zero)
+  const int hop = fast ? FAST_HOP : HOP;
+  const int refEnd = fast ? (int)(tStart * p.fs) - L : (int)(tStart * p.fs) - NFFT / 2;
+  // fast mode: frames from the look-back window on (before it, only coarse reference frames) up to FAST_AFTER_SEC
+  const int peakFrom = fast ? (refEnd > 0 ? refEnd / FAST_REF_STEP * FAST_REF_STEP : 0) : 0;   // on the reference grid
+  const int peakTo = fast ? (int)((p.t0Sec + FAST_AFTER_SEC) * p.fs) : n;
   int nref = 0;
   bool refReady = false;
   for (int k = kmin - 1; k <= kmax + 1; k++) ref_[k] = 0;
   int nf = 0;
-  for (int start = 0; start + NFFT <= n && nf < MAX_FRAMES; start += HOP) {
-    for (int i = 0; i < NFFT; i++) {
-      re_[i] = ((float)I[start + i] - mi) * win_[i];
-      im_[i] = ((float)Q[start + i] - mq) * win_[i];
+  for (int start = 0; start + NFFT <= n && start + L <= peakTo && nf < MAX_FRAMES;
+       start += (fast && start < peakFrom) ? FAST_REF_STEP : hop) {
+    if (fast) {
+      for (int i = 0; i < L; i++) {
+        re_[i] = ((float)I[start + i] - mi) * swin_[i];
+        im_[i] = ((float)Q[start + i] - mq) * swin_[i];
+      }
+      for (int i = L; i < NFFT; i++) re_[i] = im_[i] = 0;
+    } else {
+      for (int i = 0; i < NFFT; i++) {
+        re_[i] = ((float)I[start + i] - mi) * win_[i];
+        im_[i] = ((float)Q[start + i] - mq) * win_[i];
+      }
     }
     fft(re_, im_);
     // Packing I as real and Q as imaginary lets one FFT serve both channels.
@@ -305,7 +322,7 @@ Result Processor::analyze(const uint16_t* I, const uint16_t* Q, int n, const Par
       pw_[k] = 0.5f * (re_[k] * re_[k] + im_[k] * im_[k] + re_[m] * re_[m] + im_[m] * im_[m]);
     }
     if (p.lineReject && !refReady) {
-      if (start + NFFT <= refEnd) {
+      if (start + (fast ? L : NFFT) <= refEnd) {
         for (int k = kmin; k <= kmax; k++) ref_[k] += pw_[k];
         nref++;
       } else {
@@ -313,6 +330,7 @@ Result Processor::analyze(const uint16_t* I, const uint16_t* Q, int n, const Par
         for (int k = kmin; k <= kmax; k++) ref_[k] = nref >= 4 ? ref_[k] / nref : 0;
       }
     }
+    if (fast && start < peakFrom) continue;   // a reference frame only
     int cnt = kmax - kmin + 1;
     for (int k = kmin; k <= kmax; k++) tmp_[k - kmin] = pw_[k];
     std::nth_element(tmp_, tmp_ + cnt / 2, tmp_ + cnt);
@@ -325,7 +343,7 @@ Result Processor::analyze(const uint16_t* I, const uint16_t* Q, int n, const Par
       if (sc > bestScore) { bestScore = sc; best = k; }
     }
     Peak& pk = peaks_[nf];
-    pk.t = (start + NFFT * 0.5f) / p.fs;
+    pk.t = (start + L * 0.5f) / p.fs;
     pk.used = false;
     if (med <= 0 || pw_[best] <= 0 || bestScore <= 0) { pk.f = 0; pk.snrDb = 0; nf++; continue; }
     pk.snrDb = 10.0f * log10f(bestScore);
@@ -346,8 +364,8 @@ Result Processor::analyze(const uint16_t* I, const uint16_t* Q, int n, const Par
   // (short gaps allowed). Keep the longest track. Trying several starts matters: the
   // strongest peak is often right at the muzzle, where blast and the changing angle
   // make the frequency jump about.
-  const float binHz = p.fs / NFFT;
-  const float dt = HOP / p.fs;
+  const float binHz = fast ? 0.5f * p.fs / L : p.fs / NFFT;   // fast: half the short frame's resolution
+  const float dt = hop / p.fs;
   const int maxGap = 6;               // frames
   const float maxRate = 2500.0f / hw; // Hz per second (2500 m/s^2 covers drag plus the angle effect)
   static bool cur[MAX_FRAMES], best[MAX_FRAMES];
@@ -460,7 +478,7 @@ Result Processor::analyze(const uint16_t* I, const uint16_t* Q, int n, const Par
   // changes, so the average leans toward the start of the window. Using the current
   // fit, work out what the frame should have measured and scale the reading by
   // (true speed at the frame centre) / (expected averaged reading).
-  const float winSec = NFFT / p.fs;
+  const float winSec = L / p.fs;
   auto corrFactor = [&](float tc, float sMid) -> float {
     const int J = 16;
     double num = 0, den = 0;
@@ -560,7 +578,7 @@ Result Processor::analyze(const uint16_t* I, const uint16_t* Q, int n, const Par
   // at its far end than at its near end is not a bullet. (Fast, strong shots reach 40-50 m in the simulations, about
   // half the capture; the bench "sim" tone stops after 60 ms.)
   bool flat = false;
-  const float tEnd = n / p.fs - tMuzzle;
+  const float tEnd = (fast && peakTo < n ? peakTo : n) / p.fs - tMuzzle;   // fast mode stops looking at peakTo
   if (p.fadeMinDb > 0 && k >= 6 && tx[k - 1] > tEnd - 0.015f) {
     const int n3 = k / 3;
     for (int i = 0; i < n3; i++) tmp_[i] = sn[i];
@@ -584,11 +602,21 @@ Result Processor::analyze(const uint16_t* I, const uint16_t* Q, int n, const Par
   // SNR of SHORT_TRACK_SNR (the .22s: 14-21 dB): short
   // runs of noise that happen to line up start further out or are shorter (bench recordings, Nov 11).
   // (Tracks that meet the old rule, 3 ms and out to 2 m, pass as before: weak rifle echoes start further out.)
+#ifdef DEBUG_FAST
+  if (fast) fprintf(stderr, "fastdbg m %d rawspan %.2f k %d span %.2f snr %.1f d0 %.2f d1 %.2f rms %.2f\n", m, (tt[m-1]-tt[0])*1e3, k, (tx[k-1]-tx[0])*1e3, tmp_[m/2], dist[0], dist[k-1], (float)sqrt(s2 / k));
+#endif
   const bool longEnough = r.spanMs >= 3.0f && r.d1 >= 2.0f && k >= 11;   // 11 points at HOP 256 = the old 6 at 512
   const bool shortOk = r.spanMs >= 2.0f && r.d1 >= 1.2f && k >= 7 && r.d0 <= 1.0f && r.snrDb >= SHORT_TRACK_SNR;
-  if (!longEnough && !shortOk) r.code = TOO_SHORT;
+  // fast mode: a rifle echo is seen for ~1.5 m (1.5-2 ms; the Nov 29 .308s: 12-17 frames, median 13-14 dB). FAST_HOP
+  // frames overlap 4x, so the raw track (m frames, before the angle fit drops the ones close to the radar) must hold at
+  // least 12 of them over 1 ms or more, starting within 1.5 m of the muzzle; 6 must survive the angle fit (above).
+  // The Nov 11 bench noise made a few such tracks in fast mode at 12.0-12.2 dB with 2.6-3.0 m/s scatter; the .308s
+  // that read were 13.3-13.9 dB and 1.7-1.8 m/s: fast tracks need FAST_SNR_DB and at most FAST_RMS_MPS (NOISY below).
+  const bool fastOk = fast && m >= 12 && (tt[m - 1] - tt[0]) >= 1.0e-3f && r.d0 <= 1.5f && r.snrDb >= FAST_SNR_DB;
+  if (!longEnough && !shortOk && !fastOk) r.code = TOO_SHORT;
+  else if (fast && r.snrDb < FAST_SNR_DB) r.code = TOO_SHORT;   // also long fast tracks: weak lines that hold still (10 dB)
   else if (flat) r.code = STEADY_LINE;
-  else if (r.rmsMps > 1.5f || acc > 150.0f) r.code = NOISY;
+  else if (r.rmsMps > (fast ? FAST_RMS_MPS : 1.5f) || acc > 150.0f) r.code = NOISY;
   else if (v0 < p.vminMps || v0 > p.vmaxMps) r.code = OUT_OF_RANGE;
   else r.code = OK;
   return r;

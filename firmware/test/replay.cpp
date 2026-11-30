@@ -98,7 +98,7 @@ int main(int argc, char** argv) {
       else if (k == "lat") p.lateralM = v; else if (k == "behind") p.behindM = v;
       else if (k == "vmin") p.vminMps = v * 0.3048; else if (k == "vmax") p.vmaxMps = v * 0.3048;
       else if (k == "snr") p.snrMinDb = v; else if (k == "t0") p.t0Sec = v; else if (k == "mindist") p.minDistM = v;
-      else if (k == "qc") p.confirmDb = v; else if (k == "fade") p.fadeMinDb = v; else if (k == "lines") p.lineReject = v != 0;
+      else if (k == "qc") p.confirmDb = v; else if (k == "fast") p.fastMode = (int)v; else if (k == "fade") p.fadeMinDb = v; else if (k == "lines") p.lineReject = v != 0;
       else if (k == "band") {}
       else { fprintf(stderr, "unknown setting %s\n", k.c_str()); return 2; }
     }

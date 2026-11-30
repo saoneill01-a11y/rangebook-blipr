@@ -1,4 +1,4 @@
-# Range Book BLIPR firmware (ESP32 0.2.20, Teensy 0.2.9)
+# Range Book BLIPR firmware (ESP32 0.2.20, Teensy 0.2.10)
 
 Firmware for Range Book BLIPR (Ballistic Launch Inspection Portable Radar), the DIY radar chronograph. Step-by-step setup and the bench tests are in the
 build guide's **Firmware** tab; this file is the quick reference.
@@ -57,6 +57,17 @@ Type these in the Teensy's Serial Monitor (or send them over Bluetooth, see PROT
 - `time 1792480000`: set the clock (Range Book does this every time it connects), so raw recordings have the date and time
 
 ESP32-only commands: `STATUS`, `SYNC n`, `STRING`, `UNITS fps|mps`, `BATV 3.97`, `BRIGHT 0-4`, `THEME 0-3`, `INVERT 0|1`, `FLIP 0|1`, `QUIET 0|1`, `ANIM 0|1`, `LEVEL` / `LEVEL OFF`, `COMPASS CAL START|STOP`, `COMPASS MATCH deg`, `COMPASS OFFSET deg`, `COMPASS REVERSE 0|1`, `COMPASS ROT 0|90|180|270`.
+
+## What changed in Teensy 0.2.10 (Nov 29, fast-bullet mode for rifles)
+
+The first rifle shots (Nov 29) read nothing: a .308 at 2766 fps gives a clear ~20 dB echo, but only for 1.5-2 ms
+(~1.5 m), shorter than one 4 ms analysis frame, and the trigger fires ~2 ms into it. When the velocity window starts
+at 1,500 fps or more, the analysis now uses 0.5 ms frames every 0.13 ms from 10 ms before the trigger to 35 ms after
+it, accepts tracks of 12+ frames over 1 ms or more (median SNR 12.5 dB+, scatter under 2.5 m/s), and the in-band
+trigger uses at most 10 dB. Slower windows work exactly as before: replaying all 2,151 recordings changes only the
+Nov 29 .308 ones (2 of the 4 clear shots now read, 9-13 fps under the Athlon at the measured offsets), with no new false
+reads in fast mode. `sim_test` has new rifle cases with a short echo (all 20/20, about 4 fps low when the trigger
+is 2 ms late) and fast-mode noise checks (0/50). Before/after tables: `sessions/2026-11-29_fast_mode/`.
 
 ## What changed in Teensy 0.2.9 (Nov 27, from the .38 Special string with the Athlon)
 

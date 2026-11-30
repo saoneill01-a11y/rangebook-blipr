@@ -30,7 +30,7 @@
 #endif
 #include "radar_dsp.h"
 
-#define FW_VERSION "0.2.9"
+#define FW_VERSION "0.2.10"
 
 // ---------------- pins and sizes ----------------
 static const int PIN_I = A0;      // pin 14
@@ -258,7 +258,9 @@ static void checkTrigger() {
     }
     lastBlkDb = 10.0f * log10f(e / (floorE + 1e-9f) + 1e-9f);
     bool ready2 = (b >= armedAtBlk + PRE_BLK + 1) && millis() >= holdoffUntil;
-    bool hit = band ? bdb > cfg.bandDb : lastBlkDb > cfg.trigDb;
+    // a rifle window (fast-bullet mode) triggers at FAST_BAND_DB at most: its 1.5-2 ms echo is diluted in the 4 ms check
+    const float bandLvl = (cfg.vminFps * 0.3048f >= rdsp::FAST_VMIN_MPS && cfg.bandDb > rdsp::FAST_BAND_DB) ? rdsp::FAST_BAND_DB : cfg.bandDb;
+    bool hit = band ? bdb > bandLvl : lastBlkDb > cfg.trigDb;
     if (ready2 && (manualRec || (cfg.armed && !driveMode && hit))) {
       state = manualRec ? CAPTURE : CONFIRM;
       lastConf = rdsp::Confirm();

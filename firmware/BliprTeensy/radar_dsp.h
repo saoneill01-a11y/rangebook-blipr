@@ -23,6 +23,19 @@ constexpr int MAX_FRAMES = 384; // a 160 ms capture at 500 kS/s with HOP 256 is 
 constexpr float SHORT_TRACK_MS = 6.0f;   // shorter tracks (a .22: 3-5 ms) get an assumed slow-down instead of a fitted one
 constexpr float SHORT_TRACK_SNR = 14.0f;  // a track shorter than 3 ms / 2 m must be at least this strong (median dB), among other things
 constexpr float LOOKBACK_SEC = 0.010f;   // analyze() looks this far before t0Sec for the bullet (the trigger can be late)
+// Fast-bullet mode (Teensy 0.2.10): a rifle bullet's echo lasts only 1.5-2 ms (seen for ~1.5 m; the Nov 29 .308s at 2766
+// fps), less than half of one NFFT frame. When the velocity window starts at FAST_VMIN_MPS or more, analyze() uses
+// FAST_LEN-sample frames (zero-padded to NFFT) every FAST_HOP samples, from LOOKBACK_SEC before the trigger to
+// FAST_AFTER_SEC after it, and accepts shorter tracks. Slower windows are analysed exactly as before.
+constexpr float FAST_VMIN_MPS = 457.2f;  // 1,500 fps
+constexpr int FAST_LEN = 256;            // 0.5 ms at 500 kS/s (1 ms frames lost the short .308 tracks in replay and the sim)
+constexpr int FAST_HOP = 64;
+constexpr int FAST_REF_STEP = 512;       // frames before the look-back window, for the line-rejection reference only
+constexpr float FAST_AFTER_SEC = 0.035f;
+constexpr float FAST_SNR_DB = 12.5f;     // a fast track's median SNR must reach this...
+constexpr float FAST_RMS_MPS = 2.5f;     // ...and its scatter stay under this (short frames measure less precisely)
+constexpr float FAST_BAND_DB = 10.0f;    // the firmware's in-band trigger uses at most this level for a fast window (the
+                                         // .308 echoes reached 10-12 dB in its 4 ms check; 15 missed most of them)
 
 struct Params {
   float fs = 600000.0f;       // sample rate, Hz (both channels; the firmware passes the measured rate)
@@ -40,6 +53,7 @@ struct Params {
   bool lineReject = true;     // analyze(): a line already there before the trigger can't be the bullet
   float fadeMinDb = 6.0f;     // analyze(): a track that runs to the end of the capture must have faded this many dB from its
                               // near third to its far third (a bullet's echo does); otherwise it's a steady line. 0 = don't check
+  int fastMode = -1;          // analyze(): -1 = from the window (vmin >= FAST_VMIN_MPS), 0 = never, 1 = always
 };
 
 // Quick check after a trigger (Processor::confirm): frames of NFFT samples, CONFIRM_STEP apart.
@@ -82,6 +96,7 @@ struct Result {
   float d0 = 0, d1 = 0; // bullet's distance from the muzzle at first / last point (m)
   float vFirstMps = 0;  // speed at the first tracked point
   int nframes = 0;      // frames analysed
+  bool fast = false;    // analysed in fast-bullet mode
 };
 
 // Shared work memory (about 50 KB). Call begin() once.
@@ -115,6 +130,7 @@ class Processor {
   void fft(float* re, float* im);
   void localFloor(int kmin, int kmax);   // loc_[k]: neighbouring bins' average power
   float win_[NFFT];
+  float swin_[FAST_LEN];   // Hann window for fast-bullet frames
   float cos_[NFFT / 2];
   float sin_[NFFT / 2];
   uint16_t rev_[NFFT];
