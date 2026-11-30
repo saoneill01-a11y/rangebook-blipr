@@ -37,6 +37,17 @@
 - Work: Teensy (FlasherX receive + check), ESP32 (relay), Range Book chrono (a "Teensy" entry in firmware.json and
   the upload), bench tests including a pulled-power test mid-update.
 
+## Airsoft and air guns (asked by several people; Nov 29, 2026)
+- Speed is fine: airsoft runs ~250-550 fps (12-27 kHz Doppler), well inside the radar and amplifier's range. Needs a
+  low preset (say 200-700 fps) in Range Book, whose window currently can't go below 300 fps (`clampW`); the Teensy
+  already takes vmin down to 100 fps. The low band has more clutter (ESP32 bursts are strongest below 15 kHz, the lit
+  OLED hums near 11.7 kHz / 240 fps), so the trigger may need tuning there.
+- The doubt is the target: a 6 mm plastic BB reflects very roughly 20x (~13 dB) less than a metal .22 bullet of the
+  same size (.22 echoes: 15-24 dB), so it may sit near the noise. A slow BB stays in view ~3x longer, which helps.
+  Metal BBs and lead pellets should be much easier.
+- First step: record 5-10 shots each (plastic BB, steel BB, pellet) with `set vmin=200 vmax=700`, look at echo
+  strength with `replay --peaks`, then decide on an airsoft preset.
+
 ## Other
 - Teensy firmware updates from Range Book (FlasherX via the ESP32 or from the SD card).
 - Standalone BLIPR web app (self-hosted PWA), then app-store builds (Capacitor) if others want one.
