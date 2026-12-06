@@ -30,7 +30,7 @@
 #endif
 #include "radar_dsp.h"
 
-#define FW_VERSION "0.2.12"
+#define FW_VERSION "0.2.13"
 
 // ---------------- pins and sizes ----------------
 static const int PIN_I = A0;      // pin 14

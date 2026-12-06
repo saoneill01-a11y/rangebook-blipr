@@ -33,7 +33,7 @@ constexpr int FAST_HOP = 64;
 constexpr int FAST_REF_STEP = 512;       // frames before the look-back window, for the line-rejection reference only
 constexpr float FAST_AFTER_SEC = 0.035f;
 constexpr float FAST_SNR_DB = 12.5f;     // a fast track's median SNR must reach this...
-constexpr float FAST_RMS_MPS = 2.5f;     // ...and its scatter stay under this (short frames measure less precisely)
+constexpr float FAST_RMS_MPS = 3.5f;     // ...and its scatter stay under this (short frames measure less precisely; was 2.5 until 0.2.13: live .308s at 2.51-2.73 were good)
 constexpr float FAST_BAND_DB = 10.0f;    // the firmware's in-band trigger uses at most this level for a fast window (the
                                          // .308 echoes reached 10-12 dB in its 4 ms check; 15 missed most of them)
 

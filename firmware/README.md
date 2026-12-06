@@ -1,4 +1,4 @@
-# Range Book BLIPR firmware (ESP32 0.2.20, Teensy 0.2.12)
+# Range Book BLIPR firmware (ESP32 0.2.20, Teensy 0.2.13)
 
 Firmware for Range Book BLIPR (Ballistic Launch Inspection Portable Radar), the DIY radar chronograph. Step-by-step setup and the bench tests are in the
 build guide's **Firmware** tab; this file is the quick reference.
@@ -57,6 +57,11 @@ Type these in the Teensy's Serial Monitor (or send them over Bluetooth, see PROT
 - `time 1792480000`: set the clock (Range Book does this every time it connects), so raw recordings have the date and time
 
 ESP32-only commands: `STATUS`, `SYNC n`, `STRING`, `UNITS fps|mps`, `BATV 3.97`, `BRIGHT 0-4`, `THEME 0-3`, `INVERT 0|1`, `FLIP 0|1`, `QUIET 0|1`, `ANIM 0|1`, `LEVEL` / `LEVEL OFF`, `COMPASS CAL START|STOP`, `COMPASS MATCH deg`, `COMPASS OFFSET deg`, `COMPASS REVERSE 0|1`, `COMPASS ROT 0|90|180|270`.
+
+## What changed in Teensy 0.2.13 (Dec 6, rifle "noisy" limit 3.5 m/s)
+- Fast-bullet mode accepts a track's scatter up to 3.5 m/s (was 2.5). Live .308s with strong echoes were held back as
+  "noisy" at 2.51 and 2.73 m/s; the one bad .308 track today scattered 4.9. Replay of all 1,175 recordings: one shot
+  gained (s01150, 2797 vs the Athlon's 2801), nothing else changed; sim_test unchanged, 0 false shots.
 
 ## What changed in Teensy 0.2.12 (Dec 6, keep missed rifle shots)
 - `set keepns=1` (not saved, off after a restart): in a fast window, a trigger with no signal is saved to the SD card too
