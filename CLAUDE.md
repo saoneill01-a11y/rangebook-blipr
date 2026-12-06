@@ -219,6 +219,18 @@ ESP32 firmware file in `public/blipr/` for Bluetooth updates; changing that is n
      2.55.34 Connect BLIPR beside Connect Athlon on range trips, 2.55.35 thinner trip bar and tapping the connected
      chronograph opens its settings. Sean checked 2.55.35 with BLIPR connected: settings open, buttons there. 2.55.38: the sheet says
      Velocity range (FPS) = four buttons showing just the numbers, no names or examples (Sean: no typed boxes, fewer words), no second-chrono button there (zip in Downloads, not yet checked).
+     **Dec 6, live fire with the Athlon on every shot** (sessions `2026-12-06_1225` to `_1444`; kept: `recordings-kept/2026-12-06_308_athlon/`,
+     `_556_none/`). **.308 (~2770 fps):** BLIPR 4" below the bore missed about half (no echo at all: the beam is narrow up/down);
+     level with the bore reads nearly all. Teensy 0.2.12 (`set keepns=1`, RAM only: keep a fast window's no-signal captures)
+     and **0.2.13 flashed** (fast-mode noisy limit 3.5 m/s; live .308s at 2.51-2.73 were good). Best .308 setup: case level with
+     the bore, 7.5" beside, 12" back, **angled ~6 degrees in** (beam centre crosses the bullet path ~5 ft downrange): 5 of 5, +6.5 fps
+     vs the Athlon, SD of the difference 0.9 (parallel: spread +3 to +14). **5.56 (~2990 fps): 0 of 4 again**, and the captures
+     show no echo at all (.308 from the same spot: ~25 dB). Suspect the amplifier's response at ~147 kHz (.308 is ~136 kHz):
+     bench-test it before more 5.56. **300 BLK subsonic (~950-1030 fps): 10 of 10**, strong echo (16-22 dB, 14-23 points, ~10 ms);
+     with lat = the measured radar-centre-to-bore line (6.6" over, 1.5" low = 6.8", `lat=0.172`, behind 0.254): -2.6 fps avg, SD ~4.
+     **Measure lat from the radar's centre** (it sits ~1.5" below the case's top edge), not the case. The rifle strings fit best with lat
+     ~1-2" under the case measurement, so re-check them with the radar-centre rule. Empty triggers every ~10-30 s at the range in a fast
+     window (harmless, thrown away). 300 BLK recordings (s01282-s01291) are still on the SD card. `firmware/prebuilt/` not updated for 0.2.13 yet.
   1. Pull the SD card into `recordings/` (s00999 was not a fault: the logs show s01000-s01015 saved later).
   1b. Agreed with Sean: run the ESP32 out of its socket on ~30 cm female-female jumpers, powered by BLIPR (5V, GND,
      GPIO20 = RX from the Teensy, GPIO21 = TX to the Teensy; display/sensors not needed for the test), armed, no shots,
