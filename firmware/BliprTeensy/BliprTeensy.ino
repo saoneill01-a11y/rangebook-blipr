@@ -30,7 +30,7 @@
 #endif
 #include "radar_dsp.h"
 
-#define FW_VERSION "0.2.11"
+#define FW_VERSION "0.2.12"
 
 // ---------------- pins and sizes ----------------
 static const int PIN_I = A0;      // pin 14
@@ -138,6 +138,8 @@ static uint32_t armedAtBlk = 0;
 static uint32_t holdoffUntil = 0;
 static uint32_t holdMs = 1500;      // "set hold=": no new trigger for this long after a capture (ms). The ESP32 drawing the
                                      // shot on its screen made ~1135 fps false shots ~0.5 s after re-arming (Nov 27); was 250. Not saved.
+static bool keepNs = false;         // "set keepns=1" (0.2.12): save a fast window's "no signal" triggers to the SD card too, for
+                                     // finding why rifle shots are missed. Still not counted, shown or sent. Not saved.
 static uint32_t rejects = 0;         // triggers the quick check dropped
 static float qcDb = 0.0f;            // "set qc=": the quick check's line threshold (dB); 0 = off (default since 0.2.8: a .22 sets the
                                      // in-band trigger off late, and the check, looking only after it, dropped 2 of 5 real shots). Not saved.
@@ -429,6 +431,11 @@ static void processCapture() {
   const bool nothing = !wasManual && r.code == rdsp::NO_SIGNAL;
   if (nothing && r.fast) {
     Serial.printf("(trigger, no signal: ignored, %lu ms)\n", (unsigned long)(tProc / 1000));
+    if (keepNs && cfg.saveRaw) {
+      uint32_t t2 = millis();
+      saveCapture(ringI, ringQ, n, p, r, p.t0Sec);
+      Serial.printf("  kept as s%05lu.bin (%lu ms)\n", (unsigned long)(fileNo - 1), (unsigned long)(millis() - t2));
+    }
     cntQ = cntI = std::max(cntI, cntQ);
     evalBlk = cntI;
     armedAtBlk = cntI;
@@ -510,6 +517,7 @@ static bool setKey(const char* k, float v) {
   else if (!strcmp(k, "f0")) { if (!in(23.9e9f, 24.4e9f)) return false; }
   else if (!strcmp(k, "snr") || !strcmp(k, "trig") || !strcmp(k, "qc") || !strcmp(k, "band") || !strcmp(k, "fade")) { if (!in(0, 60)) return false; }
   else if (!strcmp(k, "hold")) { if (!in(0, 10000)) return false; }
+  else if (!strcmp(k, "keepns")) { if (!in(0, 1)) return false; }
   else if (!strcmp(k, "fs")) { if (!in(100000, 1000000)) return false; }
   if (!strcmp(k, "vmin")) cfg.vminFps = v;
   else if (!strcmp(k, "vmax")) cfg.vmaxFps = v;
@@ -523,6 +531,7 @@ static bool setKey(const char* k, float v) {
   else if (!strcmp(k, "band")) cfg.bandDb = v;
   else if (!strcmp(k, "fade")) fadeDb = v;
   else if (!strcmp(k, "hold")) holdMs = (uint32_t)v;
+  else if (!strcmp(k, "keepns")) keepNs = v != 0;
   else if (!strcmp(k, "save")) cfg.saveRaw = v != 0;
   else if (!strcmp(k, "arm")) cfg.armed = v != 0;
   else if (!strcmp(k, "fs")) cfg.fsReq = (uint32_t)v;
