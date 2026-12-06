@@ -47,6 +47,10 @@
   Metal BBs and lead pellets should be much easier.
 - First step: record 5-10 shots each (plastic BB, steel BB, pellet) with `set vmin=200 vmax=700`, look at echo
   strength with `replay --peaks`, then decide on an airsoft preset.
+- .177 air rifles (asked Dec 6): 500-1,200 fps is fine for speed, but the slowest Range Book button is 600-1,500, so a
+  slower rifle needs the window set lower by hand. A .177 lead pellet is a bit smaller than a .22 LR bullet, so its echo
+  should be somewhat weaker (rough guess: half to two-thirds as strong); .22 LR came back clear but without much to
+  spare, so a pellet may be near the edge. Set BLIPR close beside the barrel. Test: 5-10 shots, check echo strength.
 
 ## Other
 - Teensy firmware updates from Range Book (FlasherX via the ESP32 or from the SD card).
