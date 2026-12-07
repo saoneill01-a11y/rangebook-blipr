@@ -1,4 +1,5 @@
-"""Tape-on radar horn for BLIPR's front (Dec 6, 2026; see horn_mockup.py and out/horn_mockup.png).
+"""(Superseded by the SolidCraft design case/horn.sc, which writes out/horn.stl and out/horn.step; this script
+makes the same shape.) Tape-on radar horn for BLIPR's front (Dec 6, 2026; see horn_mockup.py and out/horn_mockup.png).
 
     python3 horn.py      -> out/horn.stl, out/horn_preview.png
 
