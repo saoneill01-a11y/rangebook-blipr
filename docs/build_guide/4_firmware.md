@@ -28,7 +28,7 @@ Today's goal is to load both programs, check that the Teensy measures a fake bul
 4. Open the Serial Monitor (magnifying glass, top right). Press the Teensy's button or replug it if the screen is blank. You should see:
 
 ```
-Range Book BLIPR, Teensy firmware 0.2.11
+Range Book BLIPR, Teensy firmware 0.2.14
 Sample rate 600000 Hz (asked for 600000). SD card found. Type 'help' for commands.
 ```
 
@@ -137,6 +137,7 @@ Type these in the Teensy's Serial Monitor (BLIPR switched on, USB plugged in). S
 | `rec` | Record 100 ms now and say what's in it: the way to find an interference tone |
 | `arm` / `disarm` | Start or stop listening for shots |
 | `sim 2800` | A fake bullet on pin 2 (bench test only, amplifier disconnected) |
+| `long 20` | Record 20 s straight to the SD card without waiting for a trigger (for testing a load BLIPR doesn't read) |
 
 ## Asking for help
 
@@ -146,7 +147,8 @@ Type these in the Teensy's Serial Monitor (BLIPR switched on, USB plugged in). S
 
 ## Limits of this version
 
-- **Tested on .22 LR and .38 Special so far.** .22 LR (Nov 26, 2026, Teensy 0.2.8): 9 of 10 shots read, average 1029 fps, about 1% from an Athlon chronograph with the same rifle and ammo on another day. .38 Special 158 gr handloads from a lever-action rifle (Nov 27), with an Athlon on the same shots: 19 of 20 read; the two strings averaged 3.1 fps below and 3.4 fps above the Athlon. .308 (Nov 29, about 2,770 fps): a clear echo, but none read on 0.2.9; replayed on 0.2.10, 2 of the 4 clearest read within 10–13 fps of the Athlon. Not live-tested on 0.2.10 or later yet.
+- **Tested so far**, each shot against an Athlon Rangecraft: .308 (Dec 6) 5 of 5, +6.5 fps on average, within about 1 fps of that shot to shot; 300 Blackout subsonic (Dec 6) 10 of 10, −2.6 fps; .38 Special from a lever-action rifle (Nov 27) 19 of 20, within about 3 fps; .22 LR (Nov 26) 9 of 10.
+- **5.56 / .223 doesn't read yet.** No echo is seen at all (a .308 from the same spot gives a strong one); being looked into.
 - **The window is also the trigger.** BLIPR only listens for speeds inside `vmin`–`vmax`, so a shot below the window isn't heard at all (a 733 fps .38 with the window starting at 800 never triggered). Set the low end well below your slowest shot.
 - **Fast-bullet mode (Teensy 0.2.10).** A rifle echo lasts only 1.5–2 ms. When the window starts at 1,500 fps or more, BLIPR looks in 0.5 ms slices from 10 ms before the trigger, and its trigger is more sensitive. Slower windows work as before.
 - **No "no signal" shots (Teensy 0.2.11).** A trigger with nothing bullet-like in it (Bluetooth radio bursts can set off the rifle trigger) is never shown or sent; in rifle windows it isn't saved either and BLIPR listens again at once.

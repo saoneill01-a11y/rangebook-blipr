@@ -1,5 +1,5 @@
 """Builds docs/BLIPR Build Guide.docx (and the case pictures it uses, docs/img/case_*.png).
-Covers the circuit board build (v1.2, with the v1.1 steps kept), case v0.12, Teensy firmware 0.2.11 and ESP32 firmware 0.2.20,
+Covers the circuit board build (v1.2, with the v1.1 steps kept), case v0.12, Teensy firmware 0.2.14 and ESP32 firmware 0.2.20,
 with both 5 V filters and the direct-wired screen. docs/make_build_pdf.py turns it into the PDF. Needs: pip install python-docx pillow numpy matplotlib.
 Run from the repo root: python docs/make_build_doc.py"""
 import sys
@@ -262,11 +262,11 @@ def build():
          bold=True, align=WD_ALIGN_PARAGRAPH.CENTER)
     para("Parts → Print → Flash and bench test → Solder → Check → Wire → Case → Range",
          bold=True, align=WD_ALIGN_PARAGRAPH.CENTER)
-    para("Status, Nov 29, 2026: built and tested live on .22 LR and .38 Special. Beside an Athlon chronograph on the "
-         "same shots (.38 Special, 20 shots) it read 19 of 20, each string averaging within about 3 fps of the Athlon. "
-         "Rifles: a .308 gave a clear but very short echo; Teensy 0.2.10 adds a fast-bullet mode for it (not live-tested yet).",
+    para("Status, Dec 6, 2026, each shot checked against an Athlon Rangecraft on the same shot: .308 5 of 5 (+6.5 fps, "
+         "within about 1 fps shot to shot), 300 Blackout subsonic 10 of 10 (−2.6 fps), .38 Special 19 of 20 (within "
+         "about 3 fps), .22 LR 9 of 10. 5.56 / .223 doesn't read yet.",
          size=11, align=WD_ALIGN_PARAGRAPH.CENTER)
-    para("Circuit board v1.2 (v1.1 notes kept) · Case v0.12 · Teensy firmware 0.2.11 · ESP32 firmware 0.2.20 · November 2026",
+    para("Circuit board v1.2 (v1.1 notes kept) · Case v0.12 · Teensy firmware 0.2.14 · ESP32 firmware 0.2.20 · December 2026",
          size=10, color=(90, 90, 90), align=WD_ALIGN_PARAGRAPH.CENTER)
     doc.add_page_break()
     picture(PICS / "blipr_vs_athlon_2026-11-27.png", 6.9,
@@ -428,7 +428,7 @@ def build():
                                "It sits flush; there's no click."),
               ("Plug in ", "with the micro-USB data cable and load BliprTeensy. The first time, the Teensy Loader "
                            "may ask you to press the Teensy's white button."),
-              ("Check: ", "type stat: 0 overruns and SD ok, firmware 0.2.11."),
+              ("Check: ", "type stat: 0 overruns and SD ok, firmware 0.2.14."),
               ("Set the sample rate: ", "set fs=500000, then reboot (it's saved). The battery holder's converter whistles at about "
                                         "494 kHz; sampled at 500 kHz it reads near 100 fps, out of the way, instead "
                                         "of near 2,150 fps at the default 600 kHz.")])
@@ -664,12 +664,13 @@ def build():
                                   "Pick by speed, not gun type. From 1,500 fps up BLIPR uses its fast-bullet mode. "
                                   "On the Teensy: set vmin=950 vmax=1200 for .22 LR standard velocity."),
               ("Place it. ", "Beside the rifle, behind the muzzle, front window downrange and the screen corner nearest "
-                             "you (about 1 o'clock from your seat), level and parallel to the bore. The first .22 tests "
-                             "had it about 10 cm to the side and 10 cm behind the muzzle; for a rifle start further "
-                             "back, out of the blast (the .308 tests: 15 cm beside, 30 cm behind). Measure where it sits "
-                             "(radar centre sideways to the bore, and back from the muzzle) and enter it in Range "
-                             "Book's settings: a 5 cm error moved the .38 tests about 3 fps. The best match came from "
-                             "a little less than the measured sideways distance (13 cm for 15 cm)."),
+                             "you (about 1 o'clock from your seat), level, the top of the case about level with the bore (10 cm "
+                             "below it, half the .308s weren't seen), angled a few degrees toward the line of fire. Best "
+                             ".308 setup: 19 cm beside, 30 cm behind the muzzle, angled about 6° in (the beam crosses "
+                             "the bullet's path about 1.5 m downrange): 5 shots within about 1 fps of each other against "
+                             "the Athlon. Enter where it sits in Range Book's settings: sideways from the radar's "
+                             "centre (about 4 cm below the case's top edge) to the bore, and back from the muzzle. A 5 cm "
+                             "error moved the .38 tests about 3 fps."),
               ("Level it. ", "Shim it until the screen says LEVEL and hold 3 s. After each shot BLIPR checks it hasn't "
                              "been knocked (more than 1° tilt or 5° turn) and shows the level again if so. Re-level "
                              "and update the heading (Range Book) shows it any time; Disable the level is for "

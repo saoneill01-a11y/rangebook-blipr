@@ -43,4 +43,4 @@ HARDWARE
 - 4 x M2 x 4 mm screws (screen)
 - 1 mm x 5 mm foam tape and a little hot glue for the radar
 
-The full parts list, wiring, soldering steps and electrical checks are in the build guide on GitHub. BLIPR is a hobby project and still being tested: it has been tested on .22 LR and .38 Special (within about 3 fps of an Athlon radar chronograph on the same shots), with supersonic rifle ammo next.
+The full parts list, wiring, soldering steps and electrical checks are in the build guide on GitHub. BLIPR is a hobby project and still being tested: checked against an Athlon radar chronograph on the same shots, it read .308 5 of 5 (+6.5 fps), 300 Blackout subsonic 10 of 10, .38 Special 19 of 20 and .22 LR 9 of 10. 5.56 / .223 doesn't read yet.
