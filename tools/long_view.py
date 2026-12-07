@@ -92,15 +92,22 @@ def main():
         db = best[ev]
         fr = fb[kbest[ev]]
         side = "away" if np.median(fr) < 0 else "toward"
-        sc = float(np.sum(db - a.db + 1))
-        rows.append((sc, t[ev[0]], t[ev[-1]], len(ev), db.max(), np.abs(fr[0]) * hw / 0.3048, np.abs(fr[-1]) * hw / 0.3048, side))
+        # a bullet's line moves smoothly: the longest run of frames each within 2 frames and 60 fps of the last
+        v = fr * hw / 0.3048
+        run = best_run = 1
+        for j in range(1, len(ev)):
+            run = run + 1 if (ev[j] - ev[j - 1] <= 2 and abs(v[j] - v[j - 1]) <= 60) else 1
+            best_run = max(best_run, run)
+        sc = best_run * 100 + float(np.sum(db - a.db + 1))
+        rows.append((sc, t[ev[0]], t[ev[-1]], len(ev), db.max(), np.abs(fr[0]) * hw / 0.3048, np.abs(fr[-1]) * hw / 0.3048, side, best_run))
     rows.sort(reverse=True)
     print(f"{len(rows)} events with frames >= {a.db:.1f} dB in {vmin / 0.3048 * 0.8:.0f}-{vmax / 0.3048 * 1.05:.0f} fps")
-    print(f"{'start s':>9} {'end s':>9} {'frames':>6} {'best dB':>7} {'fps first':>9} {'fps last':>9} side")
+    print(f"{'start s':>9} {'end s':>9} {'frames':>6} {'smooth':>6} {'best dB':>7} {'fps first':>9} {'fps last':>9} side")
     for r in rows[: a.top]:
-        print(f"{r[1]:9.4f} {r[2]:9.4f} {r[3]:6d} {r[4]:7.1f} {r[5]:9.0f} {r[6]:9.0f} {r[7]}")
+        print(f"{r[1]:9.4f} {r[2]:9.4f} {r[3]:6d} {r[8]:6d} {r[4]:7.1f} {r[5]:9.0f} {r[6]:9.0f} {r[7]}")
     if rows:
-        print("A real bullet: a run of frames over ~1-10 ms whose speed climbs a little then levels off (fps last near the")
+        print("Ranked by 'smooth' (the longest run of frames on one smoothly moving line), then strength. A real bullet: a")
+        print("smooth run of 8+ frames over ~1-10 ms whose speed climbs a little then levels off (fps last near the")
         print("chronograph's). Scattered single frames are noise. --cut <start s> writes it out for firmware/test/replay.")
 
     base = os.path.splitext(a.file)[0]

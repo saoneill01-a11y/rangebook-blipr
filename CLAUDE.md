@@ -231,6 +231,13 @@ ESP32 firmware file in `public/blipr/` for Bluetooth updates; changing that is n
      **Measure lat from the radar's centre** (it sits ~1.5" below the case's top edge), not the case. The rifle strings fit best with lat
      ~1-2" under the case measurement, so re-check them with the radar-centre rule. Empty triggers every ~10-30 s at the range in a fast
      window (harmless, thrown away). 300 BLK kept in `recordings-kept/2026-12-06_300blk_athlon/` (replay: lat 0.18 = -0.2 fps, SD 4.2). `firmware/prebuilt/` not updated for 0.2.13 yet.
+     **Teensy 0.2.14 flashed Dec 6 evening:** `long [s]` records without a trigger straight to `/shots/longNNN.bin` (file space
+     reserved first; bench 10 s and 20 s: 0 lost, 0 overruns, worst SD delay 18 ms, no jumps at the joins, noise rms 7.7).
+     `tools/long_view.py` ranks events by how long a smooth line runs (a .308 echo: 17 frames; noise: 4 or fewer).
+     **Next 5.56 session:** Sean says ready, send `long 20` (commands.txt), he fires once within 20 s, read the 'Fire now' line
+     back to him first. Then long_view the file for the echo's real strength. Sean's shooting is mostly suppressed (little
+     muzzle blast to trigger on). A removable horn on the front (flares side to side, ~40 mm wide, ~35-40 mm long, foil on the
+     inside) was discussed for ~+10 dB: mockup first; test it on .308 echo strength with and without.
   1. Pull the SD card into `recordings/` (s00999 was not a fault: the logs show s01000-s01015 saved later).
   1b. Agreed with Sean: run the ESP32 out of its socket on ~30 cm female-female jumpers, powered by BLIPR (5V, GND,
      GPIO20 = RX from the Teensy, GPIO21 = TX to the Teensy; display/sensors not needed for the test), armed, no shots,
