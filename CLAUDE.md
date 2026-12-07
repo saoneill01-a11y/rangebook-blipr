@@ -46,6 +46,11 @@ ESP32 firmware file in `public/blipr/` for Bluetooth updates; changing that is n
   Currently shipped: 0.2.20 (780544 bytes, md5 aac87886042cb86a6981281b70e53d8a; in main since 2.53.0). A new one goes on
   `dev`, then a release to `main` (Sean's say-so). Sean's Unraid server may still be on the `:chrono` image: check which
   image he runs before telling him an update will reach it.
+- Released Dec 6, 2026: Range Book 2.55.71 (main = dev, demo and hosted updated, Sean's Unraid server updated from the zip).
+  With two chronographs: the shot popup has one row each ("no data" for a miss) and the difference, 7 s on screen. Live target:
+  At the bench folds to one line, Velocities under it (Avg/SD/ES, scrolling list, both chronographs); saved targets keep both
+  velocities; Keep shooting reopens a saved target. iPhone app build 5 (Save Image for target photos, `ios` branch a8143ea)
+  still has to be built and uploaded (handed to the BLIPR standalone iPhone app chat).
 
 ## Where things stand (Nov 11, 2026)
 
