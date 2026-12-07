@@ -237,7 +237,11 @@ ESP32 firmware file in `public/blipr/` for Bluetooth updates; changing that is n
      **Next 5.56 session:** Sean says ready, send `long 20` (commands.txt), he fires once within 20 s, read the 'Fire now' line
      back to him first. Then long_view the file for the echo's real strength. Sean's shooting is mostly suppressed (little
      muzzle blast to trigger on). A removable horn on the front (flares side to side, ~40 mm wide, ~35-40 mm long, foil on the
-     inside) was discussed for ~+10 dB: mockup first; test it on .308 echo strength with and without.
+     inside) was discussed for ~+10 dB: mockup first; test it on .308 echo strength with and without. **Printable: `case/horn.py` -> `case/out/horn.stl`** (Dec 6).
+     **Planned Dec 7: .22 LR horn test at home** (Sean's idea): BLIPR in one spot (angled in, measure lat/behind from the radar
+     centre), window 900-1200, save=1; 5 shots without, 5 with the horn taped on (square, centred on the window), 5 without
+     again; compare SNR dB, points and tracked distance per shot (and fps against the Athlon if it's out). Horn helps = several
+     dB more and a longer track.
   1. Pull the SD card into `recordings/` (s00999 was not a fault: the logs show s01000-s01015 saved later).
   1b. Agreed with Sean: run the ESP32 out of its socket on ~30 cm female-female jumpers, powered by BLIPR (5V, GND,
      GPIO20 = RX from the Teensy, GPIO21 = TX to the Teensy; display/sensors not needed for the test), armed, no shots,
