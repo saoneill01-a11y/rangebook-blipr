@@ -304,7 +304,7 @@ Only one program can have a port open: stop the logger before uploading or openi
 
 Teensy commands: `stat`, `get`, `set key=value` (vmin vmax fps, lat behind m, cal ppm, snr trig band dB, save 0/1,
 arm 0/1, fs Hz, f0 Hz; qc and fade dB, not saved), `arm`/`disarm`, `live` (twice-a-second readout of the radar signal: noise, DC, clipping,
-strongest frequency), `rec` (record 100 ms now), `sim [fps]` (fake bullet on pin 2, amplifier disconnected),
+strongest frequency), `rec` (record 100 ms now), `long [s]` (0.2.14: record s seconds without a break to `/shots/longNNN.bin`, read with `tools/long_view.py`), `sim [fps]` (fake bullet on pin 2, amplifier disconnected),
 `test`, `time`, `defaults`, `drive [off]`, `reboot`. **Plugging the Teensy into a computer turns on USB drive
 mode, which pauses shots**: send `arm` (the logger does) before shooting.
 

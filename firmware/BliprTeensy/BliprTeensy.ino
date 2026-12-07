@@ -30,7 +30,7 @@
 #endif
 #include "radar_dsp.h"
 
-#define FW_VERSION "0.2.13"
+#define FW_VERSION "0.2.14"
 
 // ---------------- pins and sizes ----------------
 static const int PIN_I = A0;      // pin 14
@@ -130,7 +130,7 @@ static uint32_t bandUsMax = 0;       // longest in-band check (us), shown by "st
 static float fadeDb = 6.0f;          // "set fade=": steady-line test in the analysis (dB); 0 turns it off. Not saved.
 static bool simAtTrig = false;       // the capture was set off by the bench "sim" tone (it doesn't fade like an echo)
 static volatile bool simOn = false;  // the bench "sim" tone is playing
-enum State { LISTEN, CONFIRM, CAPTURE };
+enum State { LISTEN, CONFIRM, CAPTURE, LONGREC };
 static State state = LISTEN;
 static uint32_t trigBlk = 0;         // block where the shot started
 static int trigIdx = 0;              // sample within that block
@@ -481,6 +481,101 @@ static void processCapture() {
   digitalWriteFast(PIN_LED, LOW);
 }
 
+// ---------------- long recording (0.2.14) ----------------
+// "long [seconds]": record the radar without a break, straight to the SD card (/shots/longNNN.bin), with no trigger.
+// For shots too faint to set off the trigger (5.56, Dec 6): start it, fire within the time, and the shot is surely on the
+// card. 2 MB per second (500 kS/s, two channels). While it runs a timer interrupt empties the ADC buffers into the ring,
+// so the SD card's slow moments don't lose samples; the main loop writes the ring out in chunks of LR_CHUNK blocks.
+// File: a 512-byte JSON header, then for each chunk LR_CHUNK blocks of I followed by LR_CHUNK blocks of Q (uint16).
+// A chunk the ring overwrote before it could be written goes in as zeros (counted as "lost"), so times stay right.
+static const int LR_CHUNK = 8;   // NBLK must be a multiple, so a chunk never wraps around the ring
+static_assert(NBLK % LR_CHUNK == 0, "NBLK must be a multiple of LR_CHUNK");
+static IntervalTimer pumpTimer;
+static uint16_t lrZero[LR_CHUNK * BLOCK];
+static void pumpIsr() { pumpOnly(); }
+static uint32_t readyBlocks() {
+  noInterrupts();
+  uint32_t r = std::min(cntI, cntQ);
+  interrupts();
+  return r;
+}
+
+static int longHeader(char* hdr, uint32_t blocks, uint32_t lost, uint32_t ovr, uint32_t maxLagMs, float secs) {
+  rdsp::Params p = currentParams();
+  memset(hdr, ' ', 512);
+  int len = snprintf(hdr, 512,
+    "{\"fmt\":\"blipr-long1\",\"fw\":\"" FW_VERSION "\",\"boot\":\"%08lx\",\"fs\":%.1f,\"blk\":%d,\"chunk\":%d,\"blocks\":%lu,"
+    "\"lost\":%lu,\"ovr\":%lu,\"maxlag_ms\":%lu,\"secs\":%.1f,\"f0\":%.0f,\"cal\":%.1f,\"lat\":%.3f,\"behind\":%.3f,"
+    "\"vmin\":%.1f,\"vmax\":%.1f,\"snr\":%.1f,\"unix\":%lu,\"ms\":%lu}",
+    (unsigned long)bootId, p.fs, BLOCK, LR_CHUNK, (unsigned long)blocks, (unsigned long)lost, (unsigned long)ovr,
+    (unsigned long)maxLagMs, secs, (double)p.f0, p.calPpm, p.lateralM, p.behindM, cfg.vminFps, cfg.vmaxFps, p.snrMinDb,
+    (unsigned long)rtc_get(), (unsigned long)millis());
+  if (len < 511) hdr[len] = ' ';
+  hdr[510] = '\r'; hdr[511] = '\n';
+  return len;
+}
+
+static void longRecord(float secs) {
+  if (!sdOk) { Serial.println("No SD card: can't record."); return; }
+  char name[40];
+  int no;
+  for (no = 1; no < 1000; no++) {
+    snprintf(name, sizeof(name), "/shots/long%03d.bin", no);
+    if (!SD.exists(name)) break;
+  }
+  File f = SD.open(name, FILE_WRITE_BEGIN);
+  if (!f) { Serial.println("Couldn't open a file on the SD card."); return; }
+  char hdr[512];
+  longHeader(hdr, 0, 0, 0, 0, secs);
+  f.write(hdr, sizeof(hdr));
+  const uint32_t total = ((uint32_t)(secs * fsActual / BLOCK) + LR_CHUNK - 1) / LR_CHUNK * LR_CHUNK;
+  Serial.printf("long recording: %.0f s to %s (%.0f MB). Fire now.\n", secs, name, total * BLOCK * 4.0f / 1e6f);
+  state = LONGREC;
+  digitalWriteFast(PIN_LED, HIGH);
+  pumpTimer.begin(pumpIsr, 400);   // the ADC fills a buffer every ~2 ms; empty them well before that
+  uint32_t next = (readyBlocks() + LR_CHUNK) / LR_CHUNK * LR_CHUNK;   // start on a chunk boundary
+  const uint32_t ovr0 = overruns, t0 = millis();
+  uint32_t written = 0, lost = 0, maxLag = 0;
+  while (written < total) {
+    uint32_t ready = readyBlocks();
+    if (ready < next + LR_CHUNK) continue;
+    uint32_t lag = ready - next;
+    if (lag > maxLag) maxLag = lag;
+    if (lag > NBLK - LR_CHUNK) {   // this chunk has been overwritten already: zeros keep the timeline
+      f.write((const uint8_t*)lrZero, sizeof(lrZero));
+      f.write((const uint8_t*)lrZero, sizeof(lrZero));
+      lost += LR_CHUNK;
+    } else {
+      size_t off = (size_t)(next % NBLK) * BLOCK;
+      f.write((const uint8_t*)(ringI + off), LR_CHUNK * BLOCK * 2);
+      f.write((const uint8_t*)(ringQ + off), LR_CHUNK * BLOCK * 2);
+      if (readyBlocks() - next > NBLK) lost += LR_CHUNK;   // overwritten while it was being written
+    }
+    next += LR_CHUNK;
+    written += LR_CHUNK;
+  }
+  pumpTimer.end();
+  const uint32_t ovr = overruns - ovr0, maxLagMs = (uint32_t)(maxLag * BLOCK * 1000.0f / fsActual);
+  longHeader(hdr, written, lost, ovr, maxLagMs, secs);
+  f.seek(0);
+  f.write(hdr, sizeof(hdr));
+  f.close();
+  Serial.printf("long recording done: %s, %.1f s in %.1f s, blocks lost %lu, overruns %lu, worst SD delay %lu ms%s\n", name,
+                written * BLOCK / fsActual, (millis() - t0) / 1000.0f, (unsigned long)lost, (unsigned long)ovr,
+                (unsigned long)maxLagMs, (lost || ovr) ? "  ** gaps: try another SD card **" : "");
+  // listen again, as after a capture
+  cntQ = cntI = std::max(cntI, cntQ);
+  evalBlk = cntI;
+  armedAtBlk = cntI;
+  abI.clearInterrupt();
+  abQ.clearInterrupt();
+  lastIntI = lastIntQ = 0;
+  holdoffUntil = millis();
+  state = LISTEN;
+  digitalWriteFast(PIN_LED, LOW);
+}
+static float longSecs = 0;   // a "long" command waiting for the main loop
+
 // ---------------- commands (USB serial and the ESP32) ----------------
 static void sendConfig(Print& out, bool toLink) {
   char body[190];
@@ -553,6 +648,7 @@ static void printHelp() {
     "  live              toggle a twice-a-second readout of the radar signal\n"
     "  live <Hz>         the same, with the strength of a tone at <Hz> (interference hunting)\n"
     "  rec               record 100 ms right now and save it\n"
+    "  long [seconds]    record without a break to the SD card (default 20 s, 1-120; 2 MB a second), no trigger\n"
     "  sim [fps]         play a fake bullet on pin 2 (bench test; amplifier NOT connected)\n"
     "  test              send a made-up shot to the ESP32 (checks the Bluetooth path)\n"
     "  time [seconds]    show or set the clock (the app sets it when it connects)\n"
@@ -598,6 +694,12 @@ static void handleCommand(char* line, bool fromLink) {
     liveMode = a ? true : !liveMode;
   }
   else if (!strcmp(cmd, "rec")) { manualRec = true; if (!fromLink) Serial.println("recording..."); }
+  else if (!strcmp(cmd, "long")) {   // (0.2.14) record without a break for the next N seconds (runs from loop())
+    char* a = strtok(nullptr, " ");
+    float s = a ? atof(a) : 20;
+    if (!(s >= 1 && s <= 120)) s = 20;
+    longSecs = s;
+  }
   else if (!strcmp(cmd, "sim")) {
     driveMode = false;  // bench test over USB: listen for the fake shot
     char* a = strtok(nullptr, " ");
@@ -752,6 +854,7 @@ void loop() {
   if (any) checkTrigger();
   if (state == CONFIRM && cntI >= trigBlk + CONF_POST && cntQ >= trigBlk + CONF_POST) quickCheck();
   if (state == CAPTURE && cntI >= trigBlk + POST_BLK && cntQ >= trigBlk + POST_BLK) processCapture();
+  if (longSecs > 0 && state == LISTEN) { float s = longSecs; longSecs = 0; longRecord(s); }
 
   readUsb();
   readLink();

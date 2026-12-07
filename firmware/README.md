@@ -1,4 +1,4 @@
-# Range Book BLIPR firmware (ESP32 0.2.20, Teensy 0.2.13)
+# Range Book BLIPR firmware (ESP32 0.2.20, Teensy 0.2.14)
 
 Firmware for Range Book BLIPR (Ballistic Launch Inspection Portable Radar), the DIY radar chronograph. Step-by-step setup and the bench tests are in the
 build guide's **Firmware** tab; this file is the quick reference.
@@ -57,6 +57,18 @@ Type these in the Teensy's Serial Monitor (or send them over Bluetooth, see PROT
 - `time 1792480000`: set the clock (Range Book does this every time it connects), so raw recordings have the date and time
 
 ESP32-only commands: `STATUS`, `SYNC n`, `STRING`, `UNITS fps|mps`, `BATV 3.97`, `BRIGHT 0-4`, `THEME 0-3`, `INVERT 0|1`, `FLIP 0|1`, `QUIET 0|1`, `ANIM 0|1`, `LEVEL` / `LEVEL OFF`, `COMPASS CAL START|STOP`, `COMPASS MATCH deg`, `COMPASS OFFSET deg`, `COMPASS REVERSE 0|1`, `COMPASS ROT 0|90|180|270`.
+
+## What changed in Teensy 0.2.14 (Dec 6, long recording)
+- `long [seconds]` (default 20, 1-120): records the radar without a break straight to the SD card as
+  `/shots/longNNN.bin` (2 MB a second), with no trigger, then goes back to listening. For bullets too faint to set off
+  the trigger (5.56, Dec 6: 0 of 4, and none of the captures held the shot): start it, fire within the time, and the
+  shot is surely on the card. A timer interrupt empties the ADC buffers while the SD card writes, and the end of the
+  recording prints blocks lost, overruns and the worst SD delay (all should be 0; if not, try another card).
+  File: a 512-byte JSON header (`"fmt":"blipr-long1"`; vmin/vmax in fps here), then chunks of 8 blocks of I followed by
+  8 blocks of Q (1024 uint16 samples per block); lost chunks are zeros. `tools/long_view.py` lists bullet-like events,
+  draws a spectrogram (`--plot <s>`) and cuts an event into a normal capture for `firmware/test/replay` (`--cut <s>`).
+  Checked on the computer only (a test file stitched from real Dec 6 captures with a .308 echo in it: found as the top
+  event, and its cut replays at 2791.8 vs 2790.1 from the original capture); not run on BLIPR yet. radar_dsp.cpp unchanged.
 
 ## What changed in Teensy 0.2.13 (Dec 6, rifle "noisy" limit 3.5 m/s)
 - Fast-bullet mode accepts a track's scatter up to 3.5 m/s (was 2.5). Live .308s with strong echoes were held back as
