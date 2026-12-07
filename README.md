@@ -36,8 +36,10 @@ Expect changes as more real shots come in.
 - **Case on MakerWorld:** [BLIPR Doppler Radar Chronograph](https://makerworld.com/en/models/3697742-blipr-doppler-radar-chronograph#profileId-4248561), ready to print (the STL, STEP
   and 3MF files are also in `case/out/`).
 - **Schematic:** [pcb/out/schematic_v1.2.png](pcb/out/schematic_v1.2.png) (also as [PDF](pcb/out/schematic_v1.2.pdf)), circuit board v1.2.
-- **Circuit board:** upload `pcb/out/RBBLIPR_PCB_v1.2_gerbers.zip` to PCBWay (or JLCPCB, OSH Park, Aisler) with the
-  standard settings; `pcb/README.txt` has the details and the soldering order.
+- **Circuit board:** upload [pcb/out/RBBLIPR_PCB_v1.2_gerbers.zip](pcb/out/RBBLIPR_PCB_v1.2_gerbers.zip) to PCBWay
+  (or JLCPCB, OSH Park, Aisler) with the standard settings; `pcb/README.txt` has the details and the soldering order.
+  v1.2 is designed but not built yet; the tested BLIPR is a v1.1 board (gerbers in
+  [pcb/v1.1/out/](pcb/v1.1/out/RBBLIPR_PCB_v1.1_gerbers.zip)) with the two 5 V filters wired in by hand, as the build guide shows.
 - **Firmware:** ready-made files in `firmware/prebuilt/`; source and the change history in `firmware/`.
 
 See [BUILDING.md](BUILDING.md) for what to expect before you start.
