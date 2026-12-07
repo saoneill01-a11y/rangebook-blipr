@@ -10,7 +10,7 @@ shot to shot; 300 Blackout subsonic 10 of 10, −2.6 fps; .38 Special from a lev
 3 fps; .22 LR 9 of 10. 5.56 / .223 doesn't read yet (no echo seen).
 Expect changes as more real shots come in.
 
-[![BLIPR and an Athlon radar chronograph on the same 20 shots of .38 Special: BLIPR read 19, +0.3 fps overall, typical gap 4.1 fps on a single shot](pictures/out/blipr_vs_athlon_2026-11-27.png)](pictures/out/blipr_vs_athlon_2026-11-27.png)
+[![BLIPR and an Athlon radar chronograph on the same shots: .308 5 of 5 read, +6.5 fps on average; 300 Blackout subsonic 10 of 10, −2.6 fps; .38 Special 19 of 20, +0.3 fps](pictures/out/blipr_vs_athlon_2026-12-06.png)](pictures/out/blipr_vs_athlon_2026-12-06.png)
 
 | | Version |
 |---|---|

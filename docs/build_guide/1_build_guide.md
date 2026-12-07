@@ -22,7 +22,7 @@ How it works, in one pass: the RFbeam K-LC5 radar sends out a 24 GHz signal and 
 
 **Status (Dec 6, 2026):** one BLIPR is built on circuit board v1.1 and has been tested live, each shot checked against an Athlon Rangecraft radar chronograph on the same shot: **.308** (about 2,770 fps) 5 of 5 read, +6.5 fps on average and within about 1 fps of that shot to shot; **300 Blackout** subsonic 10 of 10, −2.6 fps on average; **.38 Special** from a lever-action rifle 19 of 20, within about 3 fps; **.22 LR** 9 of 10. **5.56 / .223 doesn't read yet**: no echo is seen, and that's being looked into. Board v1.2, which puts both 5 V filters on the board, is designed but not built yet; this guide covers both boards. This guide also comes as a PDF and a Word file (`docs/` in the project), and there is a narrated [assembly video on YouTube](https://youtu.be/nRWELvyEKN8).
 
-&#91;image: BLIPR and an Athlon radar chronograph on the same 20 shots of .38 Special: BLIPR read 19 of 20 (one seen but held back as unsure), +0.3 fps overall vs the Athlon, a typical gap of 4.1 fps (0.4%) on any one shot\]
+&#91;image: BLIPR and an Athlon radar chronograph on the same shots: .308 5 of 5 read, +6.5 fps on average; 300 Blackout subsonic 10 of 10, −2.6 fps; .38 Special 19 of 20, +0.3 fps, each shot shown as BLIPR minus the Athlon\]
 
 &#91;image: The first BLIPR on a small tripod: screen window in the lid's back corner, sensor pod in front\]
 
