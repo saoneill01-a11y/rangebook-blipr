@@ -517,22 +517,25 @@ static int longHeader(char* hdr, uint32_t blocks, uint32_t lost, uint32_t ovr, u
 
 static void longRecord(float secs) {
   if (!sdOk) { Serial.println("No SD card: can't record."); return; }
+  state = LONGREC;
+  pumpTimer.begin(pumpIsr, 400);   // the ADC fills a buffer every ~2 ms: keep emptying them (opening the file takes a while)
   char name[40];
   int no;
   for (no = 1; no < 1000; no++) {
     snprintf(name, sizeof(name), "/shots/long%03d.bin", no);
     if (!SD.exists(name)) break;
   }
-  File f = SD.open(name, FILE_WRITE_BEGIN);
-  if (!f) { Serial.println("Couldn't open a file on the SD card."); return; }
+  // SdFat directly, so the whole file can be reserved first: growing it chunk by chunk made the card stall for up to
+  // 1.6 s (bench, Dec 6: most of a 10 s recording lost)
+  FsFile f = SD.sdfs.open(name, O_RDWR | O_CREAT | O_TRUNC);
+  if (!f) { pumpTimer.end(); state = LISTEN; Serial.println("Couldn't open a file on the SD card."); return; }
+  const uint32_t total = ((uint32_t)(secs * fsActual / BLOCK) + LR_CHUNK - 1) / LR_CHUNK * LR_CHUNK;
+  if (!f.preAllocate(512ULL + (uint64_t)total * BLOCK * 4)) Serial.println("(couldn't reserve the file's space: gaps are likelier)");
   char hdr[512];
   longHeader(hdr, 0, 0, 0, 0, secs);
   f.write(hdr, sizeof(hdr));
-  const uint32_t total = ((uint32_t)(secs * fsActual / BLOCK) + LR_CHUNK - 1) / LR_CHUNK * LR_CHUNK;
   Serial.printf("long recording: %.0f s to %s (%.0f MB). Fire now.\n", secs, name, total * BLOCK * 4.0f / 1e6f);
-  state = LONGREC;
   digitalWriteFast(PIN_LED, HIGH);
-  pumpTimer.begin(pumpIsr, 400);   // the ADC fills a buffer every ~2 ms; empty them well before that
   uint32_t next = (readyBlocks() + LR_CHUNK) / LR_CHUNK * LR_CHUNK;   // start on a chunk boundary
   const uint32_t ovr0 = overruns, t0 = millis();
   uint32_t written = 0, lost = 0, maxLag = 0;
@@ -557,6 +560,7 @@ static void longRecord(float secs) {
   pumpTimer.end();
   const uint32_t ovr = overruns - ovr0, maxLagMs = (uint32_t)(maxLag * BLOCK * 1000.0f / fsActual);
   longHeader(hdr, written, lost, ovr, maxLagMs, secs);
+  f.truncate();   // (no-op unless it stopped early) then the real header over the first one
   f.seek(0);
   f.write(hdr, sizeof(hdr));
   f.close();

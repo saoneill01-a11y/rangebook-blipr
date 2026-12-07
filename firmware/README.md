@@ -68,7 +68,10 @@ ESP32-only commands: `STATUS`, `SYNC n`, `STRING`, `UNITS fps|mps`, `BATV 3.97`,
   8 blocks of Q (1024 uint16 samples per block); lost chunks are zeros. `tools/long_view.py` lists bullet-like events,
   draws a spectrogram (`--plot <s>`) and cuts an event into a normal capture for `firmware/test/replay` (`--cut <s>`).
   Checked on the computer only (a test file stitched from real Dec 6 captures with a .308 echo in it: found as the top
-  event, and its cut replays at 2791.8 vs 2790.1 from the original capture); not run on BLIPR yet. radar_dsp.cpp unchanged.
+  event, and its cut replays at 2791.8 vs 2790.1 from the original capture). radar_dsp.cpp unchanged.
+- Bench, Dec 6 (32 GB A1 card): growing the file as it went lost most of a 10 s recording (the card stalled up to 1.6 s),
+  so the file's space is now reserved first (SdFat `preAllocate`), and the buffer-emptying timer starts before the file is
+  opened. Then 10 s and 20 s recordings: 0 blocks lost, 0 overruns, worst SD delay 18 ms (the ring holds ~160 ms).
 
 ## What changed in Teensy 0.2.13 (Dec 6, rifle "noisy" limit 3.5 m/s)
 - Fast-bullet mode accepts a track's scatter up to 3.5 m/s (was 2.5). Live .308s with strong echoes were held back as
