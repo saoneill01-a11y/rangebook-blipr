@@ -52,6 +52,18 @@
   should be somewhat weaker (rough guess: half to two-thirds as strong); .22 LR came back clear but without much to
   spare, so a pellet may be near the edge. Set BLIPR close beside the barrel. Test: 5-10 shots, check echo strength.
 
+## BC from time of flight: BLIPR + the sound of steel (Sean's idea; Dec 7, 2026)
+- Shot to clang = bullet flight time + the sound's trip back. With the distance, the speed of sound (temperature from
+  BLIPR's SHT45) and BLIPR's muzzle velocity, solve for the BC that gives that flight time. Independent of scope clicks.
+- No new hardware: Range Book records the phone's mic in the browser; one recording holds the shot and the clang, so
+  the gap is good to ~1 ms. BLIPR sends the velocity and temperature.
+- Sizes (.308, 600 yd): flight ~0.85 s, sound back ~1.6 s; 1 % BC = ~1.5 ms of flight time.
+- Errors: 1 yd of range ~3 % BC (needs a good laser reading); 5 mph wind along the line ~10 ms of sound time, ~6 % BC
+  (calm days); 1 F ~1 % BC (the sensor covers it). Averaging shots removes the random part, not range or steady wind.
+  Expect about +/-3-5 % BC on a calm day.
+- Related asks from Reddit (Dec 7): downrange velocities / BC from radar. BLIPR tracks only ~6 ft; a 60 x 60 mm horn
+  (~4" long) might give ~3x that; real 100 yd tracking needs a different radar.
+
 ## Other
 - Teensy firmware updates from Range Book (FlasherX via the ESP32 or from the SD card).
 - Standalone BLIPR web app (self-hosted PWA), then app-store builds (Capacitor) if others want one.
