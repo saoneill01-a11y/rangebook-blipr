@@ -84,6 +84,13 @@
 - Hard parts: supersonic only (no subsonic 300 BLK or .38s; .308 fine); sensor positions known to ~1 mm; the cone
   solve (published, but needs care for angled or slower bullets); protecting the sensors from bad shots.
 - Effort: a few weeks of build and code, then testing; 100 yd is enough to develop it.
+- Cost (rough, new parts): target end Teensy $36, 4 sensors $20-30, amplifier board $10-20, LoRa board $20-25,
+  18650 + holder $15, printed box + shielded cables $20, frame $20-50; bench LoRa + ESP32 board $20-25. About $160-220;
+  with an AR500 deflector strip for the sensors ($30-60) and spare sensors (~$5-8 each), ~$200-280. Sean's spares
+  (18650, holder, filament, maybe an ESP32) save $20-40. Store-bought systems: several hundred dollars and up.
+- Size and misses: the sensors span the frame (e.g. ~1 m / 3-4 ft square); best accuracy (a few mm) inside it. Misses
+  outside the paper still reach all four sensors, so they can be placed too, less precisely the further out (roughly
+  1-2 cm at ~1/2 m outside, worse beyond); the frame's span, not the paper, sets the useful area.
 
 ## Other
 - Teensy firmware updates from Range Book (FlasherX via the ESP32 or from the SD card).
