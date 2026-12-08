@@ -74,6 +74,17 @@
 - Related asks from Reddit (Dec 7): downrange velocities / BC from radar. BLIPR tracks only ~6 ft; a 60 x 60 mm horn
   (~4" long) might give ~3x that; real 100 yd tracking needs a different radar.
 
+## Acoustic target: hit positions from the bullet's shock wave (Sean's question; Dec 7, 2026)
+- A supersonic bullet's shock-wave cone reaches 4 sensors around/below the target at slightly different times; the time
+  differences, the speed of sound (temperature) and the bullet's speed give where it went through the paper.
+- Parts (~$100-200): 4 pressure mics or piezo pickups on a frame, a Teensy 4.1 timing each crack to ~1 us (sound moves
+  ~1 mm per 3 us), LoRa radio back to the bench (1,000+ yd; Wi-Fi won't reach), battery, box, frame.
+- Range Book: feed the hit positions into Live target (it already draws holes), as an alternative to the downrange
+  camera (no mirage problem at long range). BLIPR's muzzle velocity and temperature can help the solve.
+- Hard parts: supersonic only (no subsonic 300 BLK or .38s; .308 fine); sensor positions known to ~1 mm; the cone
+  solve (published, but needs care for angled or slower bullets); protecting the sensors from bad shots.
+- Effort: a few weeks of build and code, then testing; 100 yd is enough to develop it.
+
 ## Other
 - Teensy firmware updates from Range Book (FlasherX via the ESP32 or from the SD card).
 - Standalone BLIPR web app (self-hosted PWA), then app-store builds (Capacitor) if others want one.
