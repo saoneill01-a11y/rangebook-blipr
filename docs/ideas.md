@@ -105,6 +105,27 @@
 - Neighbours' bullets get heard too: use BLIPR's shot time and count only a crack arriving at the expected flight
   time after Sean's own shot.
 
+- Boards (Dec 7): a Heltec LoRa board with GPS (ESP32-S3, LoRa, Bluetooth, battery charger; ~$7 more than without
+  GPS) at the target and another at the bench, instead of a Teensy. The S3's hardware capture inputs timestamp edges to
+  ~1/80 us; an LM339 quad comparator (~$1) turns each mic's crack into a clean edge (a loud crack crosses sooner than a
+  faint one: a few mm of extra error). Add a Teensy as the "ears" later only if that isn't tight enough.
+- GPS is for time, not position: its once-a-second pulse keeps both boards' clocks within ~1 us, 500 yd apart. Bench
+  mic (a spare MAX4466 pod a measured distance from the muzzle, ~1 ms per foot; not the tablet's mic, Bluetooth adds
+  tens of ms) hears the shot; the target unit hears the crack: the difference is the time of flight (~0.1 ms). The
+  target unit also hears the muzzle blast ~1.3 s later: distance from the speed of sound (~+/-1 yd). With BLIPR's
+  velocity: hit position, time of flight, distance and BC every shot, no phones. On paper there's no clang to time
+  back at the bench, so BC needs synced clocks (GPS; or sync over LoRa, ~0.05 ms but more fiddly). Hit marking alone
+  doesn't need GPS. GPS position (+/-3-5 yd) is too rough for BC.
+- Plan (Sean, Dec 7): first a separate small bench box (Heltec + GPS + mic pod) beside BLIPR, Range Book ties them
+  together. Down the road: an add-on module that plugs into BLIPR and takes its power (LoRa + GPS on a small board, a
+  short cable to the Teensy/ESP32); then the Teensy stamps the shot on GPS time from the radar trigger (no bench mic),
+  one box on the bench, and plain BLIPR stays as it is for builders who don't want the target. Watch radio noise: LoRa
+  sends only after the shot result (like the ESP32's quiet mode), GPS module clock noise.
+- Power: the Heltec charges a LiPo/Li-ion through its USB-C (battery plug "Bat", also a solar input), so no BLIPR-style
+  holder/charger board is needed. Target unit: an 18650 (protected cell) in a plain holder wired to the board's
+  battery plug, all day (~100-150 mA with GPS). Bench box: a small 1000-2000 mAh flat LiPo, later BLIPR's power.
+  Check the plug's polarity against the board's marking before plugging in (LiPo plugs vary).
+
 ## Other
 - Teensy firmware updates from Range Book (FlasherX via the ESP32 or from the SD card).
 - Standalone BLIPR web app (self-hosted PWA), then app-store builds (Capacitor) if others want one.
