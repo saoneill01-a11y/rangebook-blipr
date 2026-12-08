@@ -84,7 +84,7 @@
 - Hard parts: supersonic only (no subsonic 300 BLK or .38s; .308 fine); sensor positions known to ~1 mm; the cone
   solve (published, but needs care for angled or slower bullets); protecting the sensors from bad shots.
 - Effort: a few weeks of build and code, then testing; 100 yd is enough to develop it.
-- Cost (rough, new parts): target end Teensy $36, 4 sensors $20-30, amplifier board $10-20, LoRa board $20-25,
+- Cost (rough, new parts): target end Teensy $36, 4 sensor pods $20-40 (a MAX4466-type mic + amp board each, 3 pins, no PCB), LoRa board $20-25,
   18650 + holder $15, printed box + shielded cables $20, frame $20-50; bench LoRa + ESP32 board $20-25. About $160-220;
   with an AR500 deflector strip for the sensors ($30-60) and spare sensors (~$5-8 each), ~$200-280. Sean's spares
   (18650, holder, filament, maybe an ESP32) save $20-40. Store-bought systems: several hundred dollars and up.
@@ -96,6 +96,11 @@
   10 ft out within ~1 ft, 20-30 ft out direction good but distance only rough. Sensors at the corners (not in a row)
   for high/low as well as left/right; the bullet must still be supersonic (.308 to ~800-900 yd). Range Book could show
   "missed 5 ft right, 4 in low, come left" to get back on paper.
+- Sensor pods (Dec 7): a MAX4466-type electret mic + amplifier board (purple, OUT/GND/VCC, gain screw; ~$1-2 each in
+  10-packs; avoid MAX9814 boards, their automatic gain shifts timing) in a printed shell with a foam cover. Turn all four
+  gain screws to minimum and the same (higher gain = narrower bandwidth = slower, less even timing). The plug's 3 wires
+  solder straight on: GX12 4-pin (rain-OK, locking; first choice), 3.5 mm jacks for a prototype, M8 for waterproof.
+  Shielded cable 1-2 m each; carry a spare pod. Brain box on perfboard, no PCB.
 - Neighbours' bullets get heard too: use BLIPR's shot time and count only a crack arriving at the expected flight
   time after Sean's own shot.
 
