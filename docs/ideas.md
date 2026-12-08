@@ -75,6 +75,8 @@
   (~4" long) might give ~3x that; real 100 yd tracking needs a different radar.
 
 ## Acoustic target: hit positions from the bullet's shock wave (Sean's question; Dec 7, 2026)
+- **Now its own project: SNAPR** (Dec 7), in `~/Claude/Developer/snapr` (not in this repo). The notes below are the
+  first draft; SNAPR's `docs/` has the current design and parts list.
 - A supersonic bullet's shock-wave cone reaches 4 sensors around/below the target at slightly different times; the time
   differences, the speed of sound (temperature) and the bullet's speed give where it went through the paper.
 - Parts (~$100-200): 4 pressure mics or piezo pickups on a frame, a Teensy 4.1 timing each crack to ~1 us (sound moves
