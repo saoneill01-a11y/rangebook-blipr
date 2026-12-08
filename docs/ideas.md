@@ -84,10 +84,11 @@
 - Hard parts: supersonic only (no subsonic 300 BLK or .38s; .308 fine); sensor positions known to ~1 mm; the cone
   solve (published, but needs care for angled or slower bullets); protecting the sensors from bad shots.
 - Effort: a few weeks of build and code, then testing; 100 yd is enough to develop it.
-- Cost (rough, new parts): target end Teensy $36, 4 sensor pods $20-40 (a MAX4466-type mic + amp board each, 3 pins, no PCB), LoRa board $20-25,
-  18650 + holder $15, printed box + shielded cables $20, frame $20-50; bench LoRa + ESP32 board $20-25. About $160-220;
-  with an AR500 deflector strip for the sensors ($30-60) and spare sensors (~$5-8 each), ~$200-280. Sean's spares
-  (18650, holder, filament, maybe an ESP32) save $20-40. Store-bought systems: several hundred dollars and up.
+- Cost (rough, new parts; Dec 7): target end Teensy 4.1 $36, MAX4466 mic boards 10-pack $16 (4 + 6 spares), LoRa
+  board $20-25, 18650 + holder $15, GX12 4-pin plugs 5 pairs $8-10, shielded cable ~10 m $10, perfboard/wire/foam
+  covers $8, printed box and pod shells $5, frame $20-50; bench LoRa + ESP32 board $20-25. About $160-200; with an
+  AR500 deflector strip ($30-60) ~$190-260. Sean's spares (18650, holder, filament) save ~$20. Store-bought systems:
+  several hundred dollars and up.
 - Size and misses: the sensors span the frame (e.g. ~1 m / 3-4 ft square); best accuracy (a few mm) inside it. Misses
   outside the paper still reach all four sensors, so they can be placed too, less precisely the further out (roughly
   1-2 cm at ~1/2 m outside, worse beyond); the frame's span, not the paper, sets the useful area.
