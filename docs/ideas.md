@@ -61,6 +61,16 @@
 - Errors: 1 yd of range ~3 % BC (needs a good laser reading); 5 mph wind along the line ~10 ms of sound time, ~6 % BC
   (calm days); 1 F ~1 % BC (the sensor covers it). Averaging shots removes the random part, not range or steady wind.
   Expect about +/-3-5 % BC on a calm day.
+- **Two-phone version (better; Dec 7):** a second phone downrange, beside the steel (about level with it, 10+ yd to the
+  side behind cover). Each phone times its own gap, so no clock sync is needed (network sync is only good to 5-20 ms):
+  bench phone: shot -> clang = TOF + d/c; target phone: clang -> muzzle blast = d/c - TOF (minus the phone-to-steel
+  delay, ~1 ms per foot: tape or pace that distance). Difference / 2 = TOF, with the speed of sound and most of the
+  wind cancelling (the sound runs one way for each phone). Sum / 2 = d/c, so with the temperature the phones also measure
+  the distance (~+/-1 yd; the air downrange can differ from the bench by a few F): a rangefinder is optional.
+  Expected: ~1 ms per gap = ~1 % BC at 500 yd; 1 yd of distance ~1.3 % BC. Overall ~+/-1-2 % BC at 500 yd.
+  Only for 500 yd or more (at 100 yd, 1 % BC is 0.04 ms of flight time). Could use the Live target phone if it's
+  already downrange. Watch for: other shooters' shots in the window, wind noise on the mics, iOS sound processing
+  (ask for it off), echoes off berms; show each shot's recording with the marks so Sean can confirm or move them.
 - Related asks from Reddit (Dec 7): downrange velocities / BC from radar. BLIPR tracks only ~6 ft; a 60 x 60 mm horn
   (~4" long) might give ~3x that; real 100 yd tracking needs a different radar.
 
