@@ -91,6 +91,13 @@
 - Size and misses: the sensors span the frame (e.g. ~1 m / 3-4 ft square); best accuracy (a few mm) inside it. Misses
   outside the paper still reach all four sensors, so they can be placed too, less precisely the further out (roughly
   1-2 cm at ~1/2 m outside, worse beyond); the frame's span, not the paper, sets the useful area.
+- Far misses (Dec 7): a .308's crack is loud tens of feet from its path (military shot detectors hear passing bullets
+  30+ yd away), so hearing isn't the limit, precision is. With sensors ~3 ft apart, roughly: 5 ft out within ~6",
+  10 ft out within ~1 ft, 20-30 ft out direction good but distance only rough. Sensors at the corners (not in a row)
+  for high/low as well as left/right; the bullet must still be supersonic (.308 to ~800-900 yd). Range Book could show
+  "missed 5 ft right, 4 in low, come left" to get back on paper.
+- Neighbours' bullets get heard too: use BLIPR's shot time and count only a crack arriving at the expected flight
+  time after Sean's own shot.
 
 ## Other
 - Teensy firmware updates from Range Book (FlasherX via the ESP32 or from the SD card).
