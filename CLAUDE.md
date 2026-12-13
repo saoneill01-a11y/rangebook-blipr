@@ -247,6 +247,11 @@ ESP32 firmware file in `public/blipr/` for Bluetooth updates; changing that is n
      centre), window 900-1200, save=1; 5 shots without, 5 with the horn taped on (square, centred on the window), 5 without
      again; compare SNR dB, points and tracked distance per shot (and fps against the Athlon if it's out). Horn helps = several
      dB more and a longer track.
+     **Dec 12, horn test done** (`sessions/2026-12-12_1612`, s01301-s01316, .22LR subsonic, Teensy 0.2.14, lat 0.210 / behind 0.254,
+     window 900-1200): without 5 shots: 2 read, 7.6 points avg, tracked to 1.6-2.5 m, 15.9 dB; with the horn 6 shots: 4 read
+     (1019.6-1032.0 fps), 13 points avg, tracked to 2.4-3.3 m, 14.8 dB; without again 5: 2 read, 8.2 points, to 1.8-2.2 m, 17.0 dB.
+     The horn doesn't raise the echo but holds the bullet about twice as far (narrower beam side to side). The no-horn "ok" reads
+     (1063.8, 1074.7) sit ~40 fps above the horn's: short tracks read high. Next: try the horn on a rifle (.308, 5.56).
   1. Pull the SD card into `recordings/` (s00999 was not a fault: the logs show s01000-s01015 saved later).
   1b. Agreed with Sean: run the ESP32 out of its socket on ~30 cm female-female jumpers, powered by BLIPR (5V, GND,
      GPIO20 = RX from the Teensy, GPIO21 = TX to the Teensy; display/sensors not needed for the test), armed, no shots,
