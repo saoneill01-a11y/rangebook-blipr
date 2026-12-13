@@ -255,6 +255,7 @@ ESP32 firmware file in `public/blipr/` for Bluetooth updates; changing that is n
      Replay (`recordings-kept/2026-12-12_22lr_horn/`): with lat 0.13 instead of the measured 0.210, 13 of 16 read (no horn 3/5 and 5/5,
      horn 5/6) vs 8 of 16. Most of the misses were the lat setting: once again the best lat is well under the tape measurement
      (here ~3"). Re-check how lat is measured (radar centre to the bore line, straight across) before the next session.
+     Sean: "if using a better number gives a better reading, then change it": BLIPR now has lat 0.130 saved (Dec 12).
   1. Pull the SD card into `recordings/` (s00999 was not a fault: the logs show s01000-s01015 saved later).
   1b. Agreed with Sean: run the ESP32 out of its socket on ~30 cm female-female jumpers, powered by BLIPR (5V, GND,
      GPIO20 = RX from the Teensy, GPIO21 = TX to the Teensy; display/sensors not needed for the test), armed, no shots,
