@@ -252,6 +252,9 @@ ESP32 firmware file in `public/blipr/` for Bluetooth updates; changing that is n
      (1019.6-1032.0 fps), 13 points avg, tracked to 2.4-3.3 m, 14.8 dB; without again 5: 2 read, 8.2 points, to 1.8-2.2 m, 17.0 dB.
      The horn doesn't raise the echo but holds the bullet about twice as far (narrower beam side to side). The no-horn "ok" reads
      (1063.8, 1074.7) sit ~40 fps above the horn's: short tracks read high. Next: try the horn on a rifle (.308, 5.56).
+     Replay (`recordings-kept/2026-12-12_22lr_horn/`): with lat 0.13 instead of the measured 0.210, 13 of 16 read (no horn 3/5 and 5/5,
+     horn 5/6) vs 8 of 16. Most of the misses were the lat setting: once again the best lat is well under the tape measurement
+     (here ~3"). Re-check how lat is measured (radar centre to the bore line, straight across) before the next session.
   1. Pull the SD card into `recordings/` (s00999 was not a fault: the logs show s01000-s01015 saved later).
   1b. Agreed with Sean: run the ESP32 out of its socket on ~30 cm female-female jumpers, powered by BLIPR (5V, GND,
      GPIO20 = RX from the Teensy, GPIO21 = TX to the Teensy; display/sensors not needed for the test), armed, no shots,
