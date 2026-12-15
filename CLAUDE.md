@@ -46,6 +46,10 @@ ESP32 firmware file in `public/blipr/` for Bluetooth updates; changing that is n
   Currently shipped: 0.2.20 (780544 bytes, md5 aac87886042cb86a6981281b70e53d8a; in main since 2.53.0). A new one goes on
   `dev`, then a release to `main` (Sean's say-so). Sean's own Unraid server doesn't run the published image:
   it builds from its `rangebook-src` folder (copy `main`'s files there, then run that folder's `update.sh`; data is separate; back up first).
+- On `dev`, not released (Dec 15): 2.55.79. BLIPR range picker on connect (not on reconnects), the range on the BLIPR button, Live target's top bar
+  and the pill, and a suggestion to switch when a shot is within 100 fps of an edge or a ladder's next charge could pass it (`advice()` in
+  RB_BTCHRONO). Ranges: 150-800, 600-1500, 1200-2400, 2000-3400, 2800-4200. Tested with a pretend BLIPR only. When it's released, update the
+  build guide's "four buttons" line (firmware tab, `docs/build_guide/4_firmware.md`).
 - Released Dec 15, 2026: Range Book 2.55.77 (main = dev; demo, hosted and Sean's server all updated). SNAPR is in it but hidden.
   Feedback and ideas is the first box on Account, linking to the rangebook Discussions post; the BLIPR guide links to this repo's
   "Built one?" post. Plan: leave this version out 2-3 weeks so its download count shows the number of active installs.

@@ -39,7 +39,7 @@
 
 ## Airsoft and air guns (asked by several people; Nov 29, 2026)
 - Speed is fine: airsoft runs ~250-550 fps (12-27 kHz Doppler), well inside the radar and amplifier's range. Range
-  Book 2.55.78 (dev, Dec 15) has a 150-700 fps button and allows windows down to 100 fps, like the Teensy. The low band has more clutter (ESP32 bursts are strongest below 15 kHz, the lit
+  Book 2.55.79 (dev, Dec 15) has a 150-800 fps button and allows windows down to 100 fps, like the Teensy. The low band has more clutter (ESP32 bursts are strongest below 15 kHz, the lit
   OLED hums near 11.7 kHz / 240 fps), so the trigger may need tuning there.
 - The doubt is the target: a 6 mm plastic BB reflects very roughly 20x (~13 dB) less than a metal .22 bullet of the
   same size (.22 echoes: 15-24 dB), so it may sit near the noise. A slow BB stays in view ~3x longer, which helps.
@@ -47,11 +47,11 @@
 - First step: record 5-10 shots each (plastic BB, steel BB, pellet) with `set vmin=200 vmax=700`, look at echo
   strength with `replay --peaks`, then decide on an airsoft preset.
 - .177 air rifles (asked Dec 6): 500-1,200 fps is fine for speed, and a
-  slower rifle can use Range Book's 150-700 button (2.55.78). A .177 lead pellet is a bit smaller than a .22 LR bullet, so its echo
+  slower rifle can use Range Book's 150-800 button (2.55.79). A .177 lead pellet is a bit smaller than a .22 LR bullet, so its echo
   should be somewhat weaker (rough guess: half to two-thirds as strong); .22 LR came back clear but without much to
   spare, so a pellet may be near the edge. Set BLIPR close beside the barrel. Test: 5-10 shots, check echo strength.
 
-- BB gun (Sean has an old one; to try): steel BBs, 150-700 button, `set save=1`, BLIPR close beside the barrel, 5-10 shots.
+- BB gun (Sean has an old one; to try): steel BBs, 150-800 button, `set save=1`, BLIPR close beside the barrel, 5-10 shots.
 - Arrows (asked Dec 15): 150-350 fps. Simulated arrows at 100-350 fps all read within ~4 fps through `analyze()`, even with a weak echo
   (a slow target stays in view for metres). Unknown: the real echo (shaft end, nock, vanes), and the string and limbs moving at launch.
 
