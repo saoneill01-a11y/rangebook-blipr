@@ -6,34 +6,45 @@ Uses the GitHub command-line tool (gh), already signed in, so no token is stored
   - for each repo (its own subfolder, named after the repo), merges the last 14 days of views and clones into daily.csv (one row per day; re-running is harmless),
   - adds today's stars and forks, and the top referring sites and pages so far,
   - rebuilds stats.html: a summary table of every repo, then each repo's chart and tables (open it in any browser).
+  - Range Book's server image: how many times each version was downloaded, read from its public GitHub page (image_versions.csv in the
+    rangebook folder). That only says how often a version was fetched; nothing about who fetched it.
 If GitHub doesn't answer, it tries again twice; a repo that still fails is shown from its last saved numbers (last.json),
 and the top of the page says which repos are out of date and since when.
 Run daily by launchd (~/Library/LaunchAgents/org.rangebook.github-stats.plist).
 
     python3 tools/github_stats.py [output folder]
 """
-import csv, datetime as dt, html, json, os, subprocess, sys, time
+import csv, datetime as dt, html, json, os, re, subprocess, sys, time
 
 OWNER = "saoneill01-a11y"
 GH = "/opt/homebrew/bin/gh"
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.expanduser(
     "~/Claude/GitHubStats")
 DAILY = ("date", "views", "visitors", "clones", "cloners", "stars", "forks")
+IMAGE = "rangebook"      # the repo whose server image's downloads are shown
 WAITS = (5, 20)          # seconds to wait before the 2nd and 3rd try
 
 
 def gh(*args):
+    return run([GH, *args], json.loads)
+
+
+def web(url):
+    return run(["/usr/bin/curl", "-sSfL", "--max-time", "40", url], str)
+
+
+def run(cmd, parse):
     for wait in (*WAITS, None):
         try:
-            r = subprocess.run([GH, *args], capture_output=True, text=True, timeout=60)
+            r = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
             if r.returncode == 0:
-                return json.loads(r.stdout)
+                return parse(r.stdout)
             err = r.stderr.strip()
         except (subprocess.TimeoutExpired, ValueError) as e:
             err = str(e)
         if wait is not None:
             time.sleep(wait)
-    raise RuntimeError(f"gh {' '.join(args)} failed: {err}")
+    raise RuntimeError(f"{os.path.basename(cmd[0])} {' '.join(cmd[1:])} failed: {err}")
 
 
 def api(repo, path):
@@ -87,7 +98,8 @@ def main():
             else:
                 problems.append(f"{name}: not shown, nothing saved for it yet.")
     results.sort(key=lambda r: (-r["views14"], r["name"].lower()))
-    write_page(results, today, problems)
+    image = image_section(today, problems)
+    write_page(results, today, problems, image)
 
 
 def collect(name, repo, today):
@@ -145,6 +157,68 @@ def result(name, repo, days, last, stale=""):
             "html": section(name, repo, rows, last["refs"], last["paths"], info, stale)}
 
 
+def image_downloads(today):
+    """Downloads of each version of the server image. GitHub has no API for this, only the public page."""
+    base = f"https://github.com/{OWNER}/{IMAGE}/pkgs/container/{IMAGE}"
+    total = re.search(r'Total downloads</span>\s*<h3 title="(\d+)"', web(base))
+    versions = []
+    for row in web(base + "/versions?filters%5Bversion_type%5D=tagged").split('class="Box-row"')[1:]:
+        tags = [t for t in re.findall(r"\?tag=([\w.-]+)", row) if re.fullmatch(r"\d+\.\d+\.\d+", t)]
+        n = re.search(r'([\d,]+)\s*<span class="sr-only">Version downloads', row)
+        if tags and n:
+            versions.append({"version": tags[0], "downloads": int(n[1].replace(",", ""))})
+    if not total or not versions:
+        raise RuntimeError("the image's download page has changed: no counts found on it")
+    made = {r["tagName"].lstrip("v"): r["publishedAt"] for r in
+            gh("release", "list", "-R", f"{OWNER}/{IMAGE}", "--limit", "100", "--json", "tagName,publishedAt")}
+    for v in versions:
+        v["released"] = made.get(v["version"], "")
+    data = {"date": today, "total": int(total[1]), "versions": versions}
+    out = os.path.join(OUT, IMAGE)
+    os.makedirs(out, exist_ok=True)
+    p = os.path.join(out, "image_versions.csv")
+    old = [r for r in load(p, lambda r: (r["snapshot"], r["version"])).values() if r["snapshot"] != today]
+    save(p, ("snapshot", "version", "downloads"),
+         old + [{"snapshot": today, "version": v["version"], "downloads": v["downloads"]} for v in versions])
+    with open(os.path.join(out, "image.json"), "w") as f:
+        json.dump(data, f)
+    print(f"saved {today} {IMAGE} image: {data['total']} downloads in all")
+    return data
+
+
+def image_section(today, problems):
+    stale = ""
+    try:
+        data = image_downloads(today)
+    except RuntimeError as err:
+        print(err)
+        try:
+            with open(os.path.join(OUT, IMAGE, "image.json")) as f:
+                data = json.load(f)
+        except (OSError, ValueError):
+            problems.append("Range Book downloads by version: not shown, nothing saved yet.")
+            return ""
+        stale = f"<p class=w>Could not get new counts. These were saved on {data['date']}.</p>"
+        problems.append(f"Range Book downloads by version: showing the numbers saved on {data['date']}.")
+    when = lambda t: dt.datetime.strptime(t, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=dt.timezone.utc).astimezone()
+    rows, later = "", None
+    for v in data["versions"][:12]:
+        made = when(v["released"]) if v["released"] else None
+        end = later or dt.datetime.now().astimezone()
+        days = (end - made).total_seconds() / 86400 if made else None
+        kept = "" if days is None else ("under a day" if days < 1 else f"{days:.0f} day{'' if round(days) == 1 else 's'}")
+        if later is None and kept:
+            kept += " so far"
+        rows += (f"<tr><td>{html.escape(v['version'])}</td><td>{made.date().isoformat() if made else ''}</td>"
+                 f"<td>{kept}</td><td>{v['downloads']}</td></tr>")
+        later = made or later
+    return f"""<h3>Range Book downloads by version</h3>{stale}
+<p class=m>A server that updates downloads each new version about once, so a version that stays the newest for a few weeks gives a
+rough number of active installs. Even versions replaced the same day can show up to 4, so take about 3 off. All versions together:
+{data['total']} downloads.</p>
+<table><tr><th>Version</th><th>Released</th><th>Was the newest for</th><th>Downloads</th></tr>{rows}</table>"""
+
+
 def section(name, repo, rows, refs, paths, info, stale):
     num = lambda x: int(x) if str(x).strip() else 0
     rows = rows[-120:]
@@ -184,7 +258,7 @@ def section(name, repo, rows, refs, paths, info, stale):
 <hr>"""
 
 
-def write_page(results, today, problems):
+def write_page(results, today, problems, image):
     summary = "".join(f'<tr><td><a href="#{html.escape(r["name"])}">{html.escape(r["name"])}</a>{" (saved " + r["stale"] + ")" if r["stale"] else ""}</td><td>{r["views14"]}</td>'
                       f'<td>{r["visitors14"]}</td><td>{r["clones14"]}</td><td>{r["stars"]}</td><td>{r["forks"]}</td></tr>'
                       for r in results)
@@ -207,6 +281,7 @@ td,th{{text-align:left;padding:4px 14px 4px 0;border-bottom:1px solid var(--l)}}
 on {OWNER}, busiest first.</p>{warning}
 <h3>All repos <span class=m>(last 14 days)</span></h3>
 <table><tr><th>Repo</th><th>Views</th><th>People</th><th>Clones</th><th>Stars</th><th>Forks</th></tr>{summary}</table>
+{image}
 {"".join(sections)}"""
     with open(os.path.join(OUT, "stats.html"), "w") as f:
         f.write(doc)
