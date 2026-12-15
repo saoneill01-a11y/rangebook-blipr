@@ -95,6 +95,18 @@ for lvl, size in ((1, 20), (2, 15)):
     h.font.name, h.font.size, h.font.color.rgb = "Arial", Pt(size), BLUE
 
 
+def link(p, text, url):
+    """Adds a clickable link to the end of a paragraph."""
+    h = OxmlElement("w:hyperlink")
+    h.set(qn("r:id"), p.part.relate_to(url, "http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink",
+                                       is_external=True))
+    run = p.add_run(text)
+    run.font.color.rgb = BLUE
+    run.font.underline = True
+    h.append(run._r)
+    p._p.append(h)
+
+
 def para(text, bold=False, size=None, color=None, align=None, space=6):
     p = doc.add_paragraph()
     r = p.add_run(text)
@@ -738,6 +750,10 @@ def build():
            ("Session logger, recordings", "tools/blipr_log.py, tools/pull_shots.py"),
            ("This guide", "docs/make_build_doc.py rebuilds it; docs/make_build_pdf.py makes the PDF")],
           [2.0, 4.9], size=10.5)
+
+    doc.add_heading("Built one?", 2)
+    p = doc.add_paragraph("I'd love to see it. Share a photo or your results, or ask a question, on GitHub: ")
+    link(p, "Built one? Show it off", "https://github.com/saoneill01-a11y/rangebook-blipr/discussions/1")
 
     doc.save(OUT)
     print("wrote", OUT)

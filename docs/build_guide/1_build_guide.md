@@ -423,3 +423,7 @@ A quick first print of just the lid or the front cover is a cheap way to check y
 | Bluetooth update stops partway | Needs ESP32 0.2.12 or later on the board (install it once over USB). Keep the phone close with its screen on, and try again: nothing changes until the whole file has arrived |
 
 Still stuck? Measure at the checkpoints again, in order: the first reading that's off points to the problem. Recordings of real shots (`set save=1`, then the SD card's `shots` folder) are the most useful thing to send with a question.
+
+## Built one?
+
+I'd love to see it. Share a photo or your results, or ask a question, on the [Built one? Show it off](https://github.com/saoneill01-a11y/rangebook-blipr/discussions/1) page on GitHub.
