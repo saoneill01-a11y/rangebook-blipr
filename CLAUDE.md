@@ -44,8 +44,11 @@ ESP32 firmware file in `public/blipr/` for Bluetooth updates; changing that is n
   `public/blipr/` and update the `esp` entry in `public/blipr/firmware.json` (version, file, size in bytes, md5; the app image `BliprBLE.ino.bin`, not the merged file). The app
   checks the md5, and the ESP32 rolls back if the new firmware doesn't confirm within 15 s.
   Currently shipped: 0.2.20 (780544 bytes, md5 aac87886042cb86a6981281b70e53d8a; in main since 2.53.0). A new one goes on
-  `dev`, then a release to `main` (Sean's say-so). Sean's Unraid server may still be on the `:chrono` image: check which
-  image he runs before telling him an update will reach it.
+  `dev`, then a release to `main` (Sean's say-so). Sean's own Unraid server doesn't run the published image:
+  it builds from its `rangebook-src` folder (copy `main`'s files there, then run that folder's `update.sh`; data is separate; back up first).
+- Released Dec 15, 2026: Range Book 2.55.77 (main = dev; demo, hosted and Sean's server all updated). SNAPR is in it but hidden.
+  Feedback and ideas is the first box on Account, linking to the rangebook Discussions post; the BLIPR guide links to this repo's
+  "Built one?" post. Plan: leave this version out 2-3 weeks so its download count shows the number of active installs.
 - Released Dec 6, 2026: Range Book 2.55.71 (main = dev, demo and hosted updated, Sean's Unraid server updated from the zip).
   With two chronographs: the shot popup has one row each ("no data" for a miss) and the difference, 7 s on screen. Live target:
   At the bench folds to one line, Velocities under it (Avg/SD/ES, scrolling list, both chronographs); saved targets keep both
