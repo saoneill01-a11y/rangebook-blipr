@@ -55,6 +55,11 @@
 - Arrows (asked Dec 15): 150-350 fps. Simulated arrows at 100-350 fps all read within ~4 fps through `analyze()`, even with a weak echo
   (a slow target stays in view for metres). Unknown: the real echo (shaft end, nock, vanes), and the string and limbs moving at launch.
 
+- Noise down there (Dec 15, all fs=500k recordings): the battery holder's converter tone wanders with the day, 99-189 fps, 12-21 dB
+  (stronger on the receding side); apart from it the floor is ~5-10 dB up below 150 fps, ~1-2 dB up at 200-300, normal from 400. Simulated slow
+  shots added to the 20 s bench recording (long004): 150-700 gave no false triggers and read nearly all at 170-350 fps, also with the
+  tone moved to ~186 fps; only a very weak echo right on the tone was lost (19 of 40). A trigger with no echo can read the tone (4 of 40).
+
 ## BC from time of flight: BLIPR + the sound of steel (Sean's idea; Dec 7, 2026)
 - Shot to clang = bullet flight time + the sound's trip back. With the distance, the speed of sound (temperature from
   BLIPR's SHT45) and BLIPR's muzzle velocity, solve for the BC that gives that flight time. Independent of scope clicks.
