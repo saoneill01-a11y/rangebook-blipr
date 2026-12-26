@@ -30,18 +30,21 @@ BUY
   1   sheet of 5 mm soft stick-on foam
   1   sheet of 2 mm foam for around the tripod
 
-FOAM (5 mm; see pictures/foam.png)
-  Base  1  121 x 134 mm    under BLIPR, corners rounded
-        1  48 x 26 mm      under the horn
-        2  40 x 25 mm      BLIPR's sides, one each side (25 is the height)
-        1  18 x 25 mm      BLIPR's left side, near the front
-        1  24 x 25 mm      BLIPR's right side, near the back
-        1  44 x 25 mm      in front of BLIPR, left
-        1  12 x 25 mm      in front of BLIPR, right
-        2  40 x 17 mm      behind BLIPR (shorter, to fit under the thicker wall)
-        2  20 x 12 mm      both ends of the tripod
-  Lid   1  62 x 24 mm, 1  16 x 70 mm    on the two blocks over BLIPR
-        1  52 x 14 mm                   on the bar over the horn
+FOAM (letters match pictures/foam.png; sizes in mm; 5 mm foam except M)
+  Base  A  1  121 x 134   on the floor under BLIPR, corners rounded
+        B  1  48 x 26     on the floor under the horn
+        C  2  40 x 25     BLIPR's sides, one each side (25 is the height)
+        D  1  18 x 25     BLIPR's left side, near the front
+        E  1  24 x 25     BLIPR's right side, near the back
+        F  1  44 x 25     in front of BLIPR, left
+        G  1  12 x 25     in front of BLIPR, right
+        H  2  40 x 17     behind BLIPR (shorter, to fit under the thicker wall)
+        I  2  20 x 12     both ends of the tripod, about 1 mm below the rim
+  Lid   J  1  62 x 24     on the block behind the sensor pod
+        K  1  16 x 70     on the block beside the sensor pod
+        L  1  52 x 14     on the bar over the horn
+  Both  M  4  18 wide     2 mm foam in the curved tripod rests: 2 at 55 long (base), 2 at 42 long (lid)
+  Set C to H just above the floor foam. Trim M to fit.
   The gaps between the side strips keep foam off the radar window, charging port and power button.
 
 PUT IT TOGETHER (2.5 mm hex key)
