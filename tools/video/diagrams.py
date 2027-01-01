@@ -884,9 +884,9 @@ def pigtail_check(ctx, c, x, y, w, h):
         rx, ry = x + w / 2 - 160, y + h / 2 + 40
         P(ctx, PT.radar, rx, ry, 13, side="back", alpha=k2)
         text(ctx, "Radar, seen from the back", rx, ry + 13 * 13 + 50, 26, INK2, True, "c", alpha=k2)
-        p1x, p1y = rx - 5.08 * 13, ry - 10.4 * 13
+        p1x, p1y = rx + 5.08 * 13, ry - 10.4 * 13
         ring(ctx, p1x, p1y, 26, c.since(2), FOCUS, 5, k2)
-        tag(ctx, "pin 1 to pin 1", p1x - 40, p1y - 60, 28, PAPER, FOCUS, k2, "r")
+        tag(ctx, "pin 1 to pin 1", p1x + 40, p1y - 60, 28, PAPER, FOCUS, k2)
         bx = x + w - 330
         card(ctx, bx, y + 150, 280, 300, hexc("#FFF7D6"), shadow=False)
         para(ctx, "Touch something grounded first. Hold the radar by its edges.", bx + 24, y + 210, 236, 27, INK, alpha=k2)

@@ -145,7 +145,10 @@ def esp32c3(ax, x, y, s=1.0, hi=(), names=True, fs=None):
     return pins
 
 def radar(ax, x, y, s=1.0, back=True, top=False):
-    """K-LC5 seen from the back (component side) with its 5-pin header along the bottom edge (top=True: along the top). 25 x 25."""
+    """K-LC5 seen from the back (component side) with its 5-pin header along the bottom edge (top=True: along the top). 25 x 25.
+
+    RFbeam's datasheet shows pin 1 (the square pad) at the LEFT with the pins up, seen from the FRONT (the antenna side). From
+    the back that is mirrored: pin 1 is at the right with the pins up, and at the left with the pins down."""
     W = 25 * s
     board(ax, x, y, W, W, "#26508a", r=0.8 * s, z=2)
     cy = y + (8 if top else 9) * s
@@ -154,7 +157,9 @@ def radar(ax, x, y, s=1.0, back=True, top=False):
     names = {1: "1  Q", 2: "2  VCC", 3: "3  I", 4: "4  GND", 5: "5  VCO"}
     pins = {}
     for i in range(5):
-        px = x + W / 2 + (i - 2) * 2.54 * s
+        px = x + W / 2 + (i - 2) * 2.54 * s * (-1 if top else 1)
+        if i == 0:   # pin 1's pad is square on the module
+            ax.add_patch(Rectangle((px - 1.0 * s, y + (W - 4.0 * s if top else 2.0 * s)), 2.0 * s, 2.0 * s, fc="none", ec="white", lw=1.3 * s ** 0.5, zorder=6))
         if top:
             pins[i + 1] = pin(ax, px, y + W - 3 * s, None, "up", size=6.2 * s, r=0.75 * s)
             ax.text(px, y + W - 5.0 * s, str(i + 1), fontsize=6.0 * s, ha="center", va="top", color="white", zorder=7, fontweight="bold")

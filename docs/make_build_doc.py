@@ -567,8 +567,10 @@ def build():
     # ---------------------------------------------------------------- 8 wiring
     doc.add_heading("8. Radar, screen and modules", 1)
     picture(PICS / "03_radar.png", 6.4)
-    numbered([("Mark pin 1 ", "on the radar (it's marked on the module and in RFbeam's drawing) with a paint pen, and "
-                              "on the matching end of a 1x5 female header."),
+    numbered([("Mark pin 1 ", "on the radar with a paint pen, and on the matching end of a 1x5 female header. Looking at the BACK "
+                              "of the radar with the pins at the top, pin 1 is at the RIGHT (from the antenna side it's at the "
+                              "left); its pad is square. Pictures from before Dec 31, 2026, and the assembly video, show the "
+                              "pins the wrong way round."),
               ("Four short wires on the header, ", "just long enough to reach J2 with a little slack: pin 1 Q (blue), "
                                                    "pin 2 +3.3 V (orange), pin 3 I (green), pin 4 GND (black), pin 5 "
                                                    "nothing (VCO stays unconnected). One ground wire is enough, and "

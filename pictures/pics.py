@@ -107,7 +107,7 @@ def power():
 # ------------------------------------------------------------------ 3. radar
 def radar_pic():
     fig, ax = canvas(220, 132, "Radar: the 4-wire connection",
-                     "The K-LC5 seen from the back (its antenna side faces downrange, through the front cover). Pin 1 is marked on the module.")
+                     "The K-LC5 seen from the BACK, pins at the top: pin 1 (the square pad) is at the RIGHT. From the front it's at the left.")
     rp = radar(ax, 62, 34, s=2.1, top=True)
     names = {1: ("Q out", "Q"), 2: ("VCC 3.3 V", "3V3A"), 3: ("I out", "I"), 4: ("GND", "GND"), 5: ("VCO: no wire", "VCO")}
     for k in range(1, 6):

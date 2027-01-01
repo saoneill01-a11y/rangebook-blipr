@@ -224,7 +224,7 @@ def radar(ctx, side="front", pins_label=True):
         setc(ctx, SILVER); rrect(ctx, -9, -5, 18, 14, 0.6); ctx.fill()
         font(ctx, 1.8, True); setc(ctx, hexc("#444")); ctx.move_to(-4.3, 3); ctx.show_text("K-LC5")
         for i in range(5):
-            x = -5.08 + i * 2.54
+            x = 5.08 - i * 2.54   # from the back, pin 1 (i = 0) is at the right
             setc(ctx, GOLD); ctx.rectangle(x - 0.4, -10.8, 0.8, 0.8); ctx.fill()
             if pins_label:
                 font(ctx, 1.4, True); setc(ctx, PAPER); e = ctx.text_extents(str(i + 1)); ctx.move_to(x - e.x_advance / 2, -7.6); ctx.show_text(str(i + 1))

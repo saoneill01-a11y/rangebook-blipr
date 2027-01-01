@@ -18,6 +18,8 @@ On board v1.2 the two 5 V noise filters are on the board (Circuit board tab). On
 
 &#91;image: Radar K-LC5 to J2, four wires\]
 
+Looking at the **back** of the module with the pins at the top, pin 1 is at the **right** (from the antenna side it's at the left); its pad is square. (Pictures from before Dec 31, 2026, and the assembly video, show the radar's pins the wrong way round.)
+
 The plug on the radar goes on pin 1 to pin 1 only: pins 2 (power) and 4 (ground) mirror each other, so a plug turned round swaps them. Mark pin 1 on the module and the plug, and solder the other ends straight into J2.
 
 ## 4. Teensy 4.1
