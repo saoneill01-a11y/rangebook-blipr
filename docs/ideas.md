@@ -52,6 +52,8 @@
   spare, so a pellet may be near the edge. Set BLIPR close beside the barrel. Test: 5-10 shots, check echo strength.
 
 - BB gun (Sean has an old one; to try): steel BBs, 150-800 button, `set save=1`, BLIPR close beside the barrel, 5-10 shots.
+- First outside build (Dec 31, 2026): a builder's breadboard BLIPR, powered by a phone through the Teensy, read 9 of 10 air pistol shots at
+  about 150 m/s (490 fps). Pellet size and distance not known yet. .22, 9 mm and .45 ACP next. They also found the mirrored radar picture.
 - Arrows (asked Dec 15): 150-350 fps. Simulated arrows at 100-350 fps all read within ~4 fps through `analyze()`, even with a weak echo
   (a slow target stays in view for metres). Unknown: the real echo (shaft end, nock, vanes), and the string and limbs moving at launch.
 
